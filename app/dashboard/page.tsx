@@ -80,21 +80,21 @@ function SignIn({ onAuth }: { onAuth: (a: Auth) => void }) {
         <form onSubmit={go} className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
             {(['triage_nurse', 'physician'] as Role[]).map(r => (
-              <button type="button" key={r} onClick={() => setRole(r)} className={cx('rounded-xl border p-3 text-left transition', role === r ? 'border-teal-400/50 bg-teal-400/[0.07]' : 'border-white/[0.07] hover:border-white/20')}>
-                <p className="text-sm font-medium text-zinc-100">{ROLE_LABEL[r]}</p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">{r === 'physician' ? 'Approve, override, finalise, delete' : 'View queue, edit draft notes'}</p>
+              <button type="button" key={r} onClick={() => setRole(r)} className={cx('rounded-xl border p-3 text-left transition', role === r ? 'border-brand/50 bg-mint/60' : 'border-line hover:border-slate-300')}>
+                <p className="text-sm font-medium text-ink">{ROLE_LABEL[r]}</p>
+                <p className="mt-0.5 text-[12px] text-slate-500">{r === 'physician' ? 'Approve, override, finalise, delete' : 'View queue, edit draft notes'}</p>
               </button>
             ))}
           </div>
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-zinc-400">Access code</span>
+            <span className="mb-1 block text-[12px] font-medium text-slate-500">Access code</span>
             <input type="password" required value={code} onChange={e => setCode(e.target.value)} className="cf-input" placeholder="••••••••" autoFocus />
           </label>
-          {err && <p className="text-xs text-rose-300">{err}</p>}
-          <button disabled={busy} className="w-full rounded-xl bg-teal-400 py-2.5 text-sm font-semibold text-[#04201c] hover:bg-teal-300 disabled:opacity-50">
+          {err && <p className="text-xs text-rose-600">{err}</p>}
+          <button disabled={busy} className="w-full rounded-xl bg-brand py-2.5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50">
             {busy ? 'Verifying…' : 'Open review queue'}
           </button>
-          <p className="text-center text-[11px] text-zinc-600">Demo codes are listed in the README. Access is role-restricted and every action is audit-logged.</p>
+          <p className="text-center text-[12px] text-slate-400">Demo codes are listed in the README. Access is role-restricted and every action is audit-logged.</p>
         </form>
       </Panel>
     </main>
@@ -172,35 +172,41 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
   };
 
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pb-10 pt-5 sm:px-6">
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+    <main className="mx-auto max-w-[1400px] px-4 pb-14 pt-10 sm:px-8">
+      <div className="mb-8">
+        <p className="text-[14px] font-semibold text-brand">Clinician console</p>
+        <h1 className="cf-display mt-2 text-[clamp(2.2rem,4.5vw,3.6rem)] font-bold text-ink">
+          Review queue — <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">most urgent first.</span>
+        </h1>
+      </div>
+      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat label="Awaiting review" value={pending.length} />
         <Stat label="ESI 1–2 waiting" value={urgent} tone={urgent ? 'rose' : undefined} />
         <Stat label="Median wait" value={medianWait < 120 ? Math.round(medianWait) : medianWait < 2880 ? Math.round(medianWait / 60) : Math.round(medianWait / 1440)} suffix={medianWait < 120 ? 'min' : medianWait < 2880 ? 'h' : 'days'} />
         <Stat label="Reviewed" value={(cases ?? []).length - pending.length} />
         <div className="cf-panel col-span-2 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 md:col-span-1">
           <div>
-            <p className="text-[11px] text-zinc-500">Signed in as</p>
-            <p className="text-sm font-medium text-zinc-100">{ROLE_LABEL[auth.role]}</p>
+            <p className="text-[12px] text-slate-500">Signed in as</p>
+            <p className="text-sm font-medium text-ink">{ROLE_LABEL[auth.role]}</p>
           </div>
-          <button onClick={onSignOut} className="rounded-lg px-2 py-1 text-[11px] text-zinc-400 hover:bg-white/5 hover:text-zinc-100">
+          <button onClick={onSignOut} className="rounded-lg px-2 py-1 text-[12px] text-slate-500 hover:bg-slate-100 hover:text-ink">
             Sign out
           </button>
         </div>
       </div>
 
       {toast && (
-        <div role="status" className="cf-rise fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-teal-400/30 bg-[#0b1714]/95 px-4 py-2.5 text-sm text-teal-100 shadow-2xl backdrop-blur">
+        <div role="status" className="cf-rise fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-brand/30 bg-[#0b1714]/95 px-4 py-2.5 text-sm text-brand shadow-2xl backdrop-blur">
           {toast}
         </div>
       )}
-      {err && <p className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">{err}</p>}
+      {err && <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{err}</p>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
         {/* Queue */}
         <section className="cf-panel flex max-h-[calc(100vh-200px)] min-h-[420px] flex-col rounded-2xl lg:sticky lg:top-24">
-          <div className="space-y-2.5 border-b border-white/[0.06] p-3">
-            <div className="flex gap-1 rounded-lg bg-black/20 p-1">
+          <div className="space-y-2.5 border-b border-line p-3">
+            <div className="flex gap-1 rounded-lg bg-mist p-1">
               {(
                 [
                   ['pending_review', 'Pending'],
@@ -208,13 +214,13 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
                   ['all', 'All'],
                 ] as const
               ).map(([k, l]) => (
-                <button key={k} onClick={() => setFilter(k)} className={cx('flex-1 rounded-md py-1 text-xs font-medium transition', filter === k ? 'bg-white/[0.08] text-white' : 'text-zinc-500 hover:text-zinc-300')}>
+                <button key={k} onClick={() => setFilter(k)} className={cx('flex-1 rounded-md py-1 text-xs font-medium transition', filter === k ? 'bg-white text-ink shadow-[0_1px_2px_rgba(14,26,36,0.08)]' : 'text-slate-500 hover:text-ink')}>
                   {l}
                 </button>
               ))}
             </div>
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search patient or complaint…" className="cf-input py-1.5 text-xs" />
-            <p className="flex justify-between text-[10px] text-zinc-600">
+            <p className="flex justify-between text-[11px] text-slate-400">
               <span>Sorted by ESI, then wait time · j/k to navigate</span>
               <span>{lastSync ? `synced ${lastSync.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : ''}</span>
             </p>
@@ -226,21 +232,21 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
                   <Skeleton className="h-12 w-full" />
                 </li>
               ))}
-            {cases && visible.length === 0 && <li className="p-6 text-center text-sm text-zinc-500">Queue is clear.</li>}
+            {cases && visible.length === 0 && <li className="p-6 text-center text-sm text-slate-500">Queue is clear.</li>}
             {visible.map(c => {
               const flags = c.extracted_summary.red_flags.length;
               const conflicts = c.conflicts.length;
               return (
                 <li key={c.id}>
-                  <button onClick={() => setSelectedId(c.id)} className={cx('flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition', selectedId === c.id ? 'bg-white/[0.07]' : 'hover:bg-white/[0.03]')}>
+                  <button onClick={() => setSelectedId(c.id)} className={cx('flex w-full items-start gap-3 rounded-xl p-2.5 text-left transition', selectedId === c.id ? 'bg-slate-100' : 'hover:bg-mist')}>
                     <EsiPill esi={c.esi_level} pulse={c.status === 'pending_review' && c.esi_level <= 2} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-zinc-100">{c.patient_name || 'Unnamed'}</p>
-                        <span className="shrink-0 font-mono text-[10px] text-zinc-500">{timeAgo(c.created_at)}</span>
+                        <p className="truncate text-sm font-medium text-ink">{c.patient_name || 'Unnamed'}</p>
+                        <span className="shrink-0 font-mono text-[11px] text-slate-500">{timeAgo(c.created_at)}</span>
                       </div>
-                      <p className="truncate text-[11px] text-zinc-400">{c.extracted_summary.chief_complaint}</p>
-                      <div className="mt-1 flex items-center gap-1.5 text-[10px] text-zinc-500">
+                      <p className="truncate text-[12px] text-slate-500">{c.extracted_summary.chief_complaint}</p>
+                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
                         <span>
                           {c.age ?? '?'}
                           {c.gender ? c.gender[0] : ''} · {c.language}
@@ -258,7 +264,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
         </section>
 
         {/* Detail */}
-        {selected ? <CaseDetail key={selected.id} c={selected} auth={auth} headers={headers} onUpdated={onUpdated} /> : <div className="cf-panel grid min-h-[420px] place-items-center rounded-2xl text-sm text-zinc-500">{cases ? 'Select a case' : 'Loading queue…'}</div>}
+        {selected ? <CaseDetail key={selected.id} c={selected} auth={auth} headers={headers} onUpdated={onUpdated} /> : <div className="cf-panel grid min-h-[420px] place-items-center rounded-2xl text-sm text-slate-500">{cases ? 'Select a case' : 'Loading queue…'}</div>}
       </div>
     </main>
   );
@@ -267,10 +273,10 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
 function Stat({ label, value, suffix, tone }: { label: string; value: number; suffix?: string; tone?: 'rose' }) {
   return (
     <div className="cf-panel rounded-2xl px-4 py-3">
-      <p className="text-[11px] text-zinc-500">{label}</p>
-      <p className={cx('font-mono text-2xl font-semibold tabular-nums', tone === 'rose' ? 'text-rose-300' : 'text-zinc-100')}>
+      <p className="text-[12px] text-slate-500">{label}</p>
+      <p className={cx('font-mono text-2xl font-semibold tabular-nums', tone === 'rose' ? 'text-rose-600' : 'text-ink')}>
         {value}
-        {suffix && <span className="ml-1 text-xs font-normal text-zinc-500">{suffix}</span>}
+        {suffix && <span className="ml-1 text-xs font-normal text-slate-500">{suffix}</span>}
       </p>
     </div>
   );
@@ -283,7 +289,7 @@ function highlight(text: string, excerpt?: string) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded bg-amber-300/25 px-0.5 text-amber-50">{needle}</mark>
+      <mark className="rounded bg-amber-200 px-0.5 text-amber-950">{needle}</mark>
       {text.slice(at + needle.length)}
     </>
   );
@@ -338,8 +344,8 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
         <div className="flex items-center gap-3">
           <EsiPill esi={c.esi_level} pulse={c.status === 'pending_review' && c.esi_level <= 2} />
           <div>
-            <h1 className="text-lg font-semibold text-white">{c.patient_name || 'Unnamed patient'}</h1>
-            <p className="text-xs text-zinc-500">
+            <h1 className="text-xl font-semibold tracking-tight text-ink">{c.patient_name || 'Unnamed patient'}</h1>
+            <p className="text-xs text-slate-500">
               {c.age ?? 'Age ?'} · {c.gender || 'Sex ?'} · {c.language} · arrived {timeAgo(c.created_at)} ago · <span className="font-mono">{c.id.slice(0, 8)}</span>
             </p>
           </div>
@@ -353,23 +359,23 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-7">
           <Panel title="Structured summary" icon={<Icon d={ICONS.layers} />}>
-            <p className="text-base font-medium text-zinc-100">{s.chief_complaint}</p>
+            <p className="text-base font-medium text-ink">{s.chief_complaint}</p>
             {s.translation_en && (
-              <div className="mt-3 rounded-lg border border-white/[0.06] bg-black/20 p-3">
+              <div className="mt-3 rounded-lg border border-line bg-mist p-3">
                 <div className="mb-1 flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-zinc-500">English translation</span>
+                  <span className="text-[12px] font-medium text-slate-500">English translation</span>
                   <Badge tone={s.translation_confidence === 'high' ? 'emerald' : s.translation_confidence === 'medium' ? 'amber' : 'rose'}>{s.translation_confidence ?? 'unknown'} confidence</Badge>
                 </div>
-                <p className="text-sm text-zinc-300">{s.translation_en}</p>
+                <p className="text-sm text-slate-700">{s.translation_en}</p>
               </div>
             )}
             {s.timeline.length > 0 && (
-              <ol className="mt-4 space-y-0 border-l border-white/[0.08] pl-4">
+              <ol className="mt-4 space-y-0 border-l border-line pl-4">
                 {s.timeline.map((t, i) => (
                   <li key={i} className="relative pb-3 last:pb-0">
-                    <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-teal-400/80 ring-4 ring-[#0d1015]" />
-                    <p className="text-[11px] font-medium text-teal-200/80">{t.when || 'Time not stated'}</p>
-                    <p className="flex items-center gap-1.5 text-sm text-zinc-300">
+                    <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-brand ring-4 ring-white" />
+                    <p className="text-[12px] font-medium text-brand">{t.when || 'Time not stated'}</p>
+                    <p className="flex items-center gap-1.5 text-sm text-slate-700">
                       {t.event} <SourceChip id={t.source_id} sources={s.sources} onSelect={id => select(id)} active={focus?.id === t.source_id} />
                     </p>
                   </li>
@@ -378,17 +384,17 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
             )}
           </Panel>
 
-          <Panel title="Sources & evidence" icon={<Icon d={ICONS.file} />} right={<span className="text-[10px] text-zinc-600">Click any chip to jump to its source</span>}>
+          <Panel title="Sources & evidence" icon={<Icon d={ICONS.file} />} right={<span className="text-[11px] text-slate-400">Click any chip to jump to its source</span>}>
             <div className="space-y-2">
               {s.sources.map(src => (
-                <div id={`src-${src.id}`} key={src.id} className={cx('rounded-xl border p-3 transition', focus?.id === src.id ? 'border-amber-300/40 bg-amber-300/[0.04]' : 'border-white/[0.06] bg-white/[0.015]')}>
+                <div id={`src-${src.id}`} key={src.id} className={cx('rounded-xl border p-3 transition', focus?.id === src.id ? 'border-amber-300 bg-amber-50' : 'border-line bg-mist')}>
                   <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                     <SourceChip id={src.id} sources={s.sources} />
-                    <span className="text-xs font-medium text-zinc-300">{src.label}</span>
+                    <span className="text-xs font-medium text-slate-700">{src.label}</span>
                     <Badge>{src.type}</Badge>
                     <ConfidenceBadge value={src.confidence} />
                   </div>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-400">{focus?.id === src.id ? highlight(src.text, focus.excerpt) : src.text}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-500">{focus?.id === src.id ? highlight(src.text, focus.excerpt) : src.text}</p>
                 </div>
               ))}
             </div>
@@ -396,13 +402,13 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
 
           <Panel title="Suggested follow-up questions" icon={<Icon d={ICONS.chat} />}>
             {c.follow_up_questions.length === 0 ? (
-              <p className="text-sm text-zinc-500">None.</p>
+              <p className="text-sm text-slate-500">None.</p>
             ) : (
               <ul className="space-y-2">
                 {c.follow_up_questions.map((q, i) => (
-                  <li key={i} className="rounded-lg bg-white/[0.02] px-3 py-2">
-                    <p className="text-sm text-zinc-200">{q}</p>
-                    {s.follow_up_questions_en[i] && s.follow_up_questions_en[i] !== q && <p className="text-[11px] text-zinc-500">{s.follow_up_questions_en[i]}</p>}
+                  <li key={i} className="rounded-lg bg-mist px-3 py-2">
+                    <p className="text-sm text-ink">{q}</p>
+                    {s.follow_up_questions_en[i] && s.follow_up_questions_en[i] !== q && <p className="text-[12px] text-slate-500">{s.follow_up_questions_en[i]}</p>}
                   </li>
                 ))}
               </ul>
@@ -419,13 +425,13 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
                 ['Rules floor', s.esi_rules],
                 ['Current', c.esi_level],
               ].map(([l, v]) => (
-                <div key={l as string} className="rounded-lg bg-white/[0.03] py-2">
-                  <p className="text-[10px] text-zinc-500">{l}</p>
-                  <p className="font-mono text-lg font-semibold text-zinc-100">{v ?? '—'}</p>
+                <div key={l as string} className="rounded-lg bg-mist py-2">
+                  <p className="text-[11px] text-slate-500">{l}</p>
+                  <p className="font-mono text-lg font-semibold text-ink">{v ?? '—'}</p>
                 </div>
               ))}
             </div>
-            {s.esi_rationale && <p className="mt-3 text-xs leading-relaxed text-zinc-400">{s.esi_rationale}</p>}
+            {s.esi_rationale && <p className="mt-3 text-xs leading-relaxed text-slate-500">{s.esi_rationale}</p>}
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Badge tone={s.uncertainty.level === 'low' ? 'emerald' : s.uncertainty.level === 'medium' ? 'amber' : 'rose'}>{s.uncertainty.level} uncertainty</Badge>
               {s.uncertainty.reasons.map(r => (
@@ -433,12 +439,12 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
               ))}
             </div>
             {s.clinical_pathways.length > 0 && (
-              <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-3">
+              <div className="mt-4 space-y-2.5 border-t border-line pt-3">
                 {s.clinical_pathways.map((p, i) => (
                   <div key={i} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-zinc-300">{p.name}</span>
-                      <span className="font-mono text-zinc-500">{p.relevance}</span>
+                      <span className="text-slate-700">{p.name}</span>
+                      <span className="font-mono text-slate-500">{p.relevance}</span>
                     </div>
                     <Bar value={p.relevance} tone={i === 0 ? 'teal' : 'sky'} />
                   </div>
@@ -450,31 +456,31 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
           <Panel title="Alerts, conflicts & gaps" icon={<Icon d={ICONS.alert} />}>
             <div className="space-y-2">
               {s.red_flags.map((f, i) => (
-                <button key={i} onClick={() => f.source_id && select(f.source_id, f.excerpt)} className="block w-full rounded-lg border border-rose-500/20 bg-rose-500/[0.06] p-2.5 text-left transition hover:border-rose-400/40">
+                <button key={i} onClick={() => f.source_id && select(f.source_id, f.excerpt)} className="block w-full rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-left transition hover:border-rose-300">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-rose-100">{f.label}</span>
+                    <span className="text-sm font-medium text-rose-900">{f.label}</span>
                     <span className="flex shrink-0 gap-1">
                       <Badge tone={f.origin === 'rule' ? 'rose' : 'violet'}>{f.origin === 'rule' ? `Rule ≤${f.esi_floor}` : 'AI'}</Badge>
                       <SourceChip id={f.source_id} sources={s.sources} />
                     </span>
                   </div>
-                  {f.excerpt && <p className="mt-1 line-clamp-2 text-[11px] italic text-rose-200/60">“{f.excerpt}”</p>}
+                  {f.excerpt && <p className="mt-1 line-clamp-2 text-[12px] italic text-rose-700/80">“{f.excerpt}”</p>}
                 </button>
               ))}
               {c.conflicts.map((cf, i) => (
-                <div key={i} className="rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-2.5">
+                <div key={i} className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-amber-100">{cf.flag}</span>
+                    <span className="text-sm font-medium text-amber-900">{cf.flag}</span>
                     <span className="flex shrink-0 gap-1">
                       {cf.source_ids?.map(id => (
                         <SourceChip key={id} id={id} sources={s.sources} onSelect={x => select(x)} />
                       ))}
                     </span>
                   </div>
-                  {cf.detail && <p className="mt-1 text-[11px] text-zinc-400">{cf.detail}</p>}
+                  {cf.detail && <p className="mt-1 text-[12px] text-slate-500">{cf.detail}</p>}
                 </div>
               ))}
-              {s.red_flags.length === 0 && c.conflicts.length === 0 && <p className="text-sm text-zinc-500">No flags.</p>}
+              {s.red_flags.length === 0 && c.conflicts.length === 0 && <p className="text-sm text-slate-500">No flags.</p>}
               {c.missing_info.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {c.missing_info.map(m => (
@@ -490,53 +496,53 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
           <Panel title="Clinician review" icon={<Icon d={ICONS.edit} />} right={s.review && <Badge tone="emerald">{s.review.decision} · {ROLE_LABEL[s.review.reviewer_role as Role] ?? s.review.reviewer_role}</Badge>}>
             <div className="space-y-3">
               <label className="block">
-                <span className="mb-1 flex justify-between text-[11px] font-medium text-zinc-400">
+                <span className="mb-1 flex justify-between text-[12px] font-medium text-slate-500">
                   Referral / triage note (AI draft — edit before finalising)
-                  <span className="text-zinc-600">SBAR</span>
+                  <span className="text-slate-400">SBAR</span>
                 </span>
                 <textarea value={note} onChange={e => setNote(e.target.value)} rows={7} className="cf-input text-xs leading-relaxed" />
               </label>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-zinc-400">Final ESI</span>
+                <span className="text-[12px] text-slate-500">Final ESI</span>
                 {[1, 2, 3, 4, 5].map(n => (
-                  <button key={n} disabled={!isPhysician} onClick={() => setFinalEsi(n)} className={cx('size-8 rounded-lg font-mono text-sm font-semibold ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-40', finalEsi === n ? 'bg-white text-black ring-white' : 'text-zinc-300 ring-white/10 hover:ring-white/30')}>
+                  <button key={n} disabled={!isPhysician} onClick={() => setFinalEsi(n)} className={cx('size-8 rounded-lg font-mono text-sm font-semibold ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-40', finalEsi === n ? 'bg-ink text-white ring-ink' : 'text-slate-700 ring-slate-200 hover:ring-slate-400')}>
                     {n}
                   </button>
                 ))}
               </div>
               {changedEsi && <input value={reason} onChange={e => setReason(e.target.value)} placeholder={`Reason for overriding ESI ${c.esi_level} → ${finalEsi} (required)`} className="cf-input text-xs" />}
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => act('save_draft')} disabled={!!busy} className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1] disabled:opacity-40">
+                <button onClick={() => act('save_draft')} disabled={!!busy} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-ink hover:bg-slate-200 disabled:opacity-40">
                   {busy === 'save_draft' ? 'Saving…' : 'Save draft'}
                 </button>
-                <button onClick={() => act(changedEsi ? 'override' : 'approve')} disabled={!!busy || !isPhysician || (changedEsi && reason.trim().length < 5)} title={isPhysician ? '' : 'Only a physician can finalise'} className={cx('flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40', changedEsi ? 'bg-amber-400 text-black hover:bg-amber-300' : 'bg-teal-400 text-[#04201c] hover:bg-teal-300')}>
+                <button onClick={() => act(changedEsi ? 'override' : 'approve')} disabled={!!busy || !isPhysician || (changedEsi && reason.trim().length < 5)} title={isPhysician ? '' : 'Only a physician can finalise'} className={cx('flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40', changedEsi ? 'bg-amber-400 text-black hover:bg-amber-300' : 'bg-brand text-white hover:bg-brand-hover')}>
                   <Icon d={ICONS.check} />
                   {busy === 'approve' || busy === 'override' ? 'Finalising…' : changedEsi ? 'Override & finalise' : 'Approve & finalise'}
                 </button>
                 {isPhysician && (
-                  <button onClick={remove} disabled={!!busy} className="ml-auto flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-rose-300/80 hover:bg-rose-500/10 disabled:opacity-40">
+                  <button onClick={remove} disabled={!!busy} className="ml-auto flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-rose-600 hover:bg-rose-50 disabled:opacity-40">
                     <Icon d={ICONS.trash} /> Delete record
                   </button>
                 )}
               </div>
-              {!isPhysician && <p className="text-[11px] text-zinc-500">Triage nurses can edit and save the draft. Finalising requires a physician.</p>}
-              {msg && <p className={cx('cf-rise text-xs', msg.ok ? 'text-teal-200' : 'text-rose-300')}>{msg.text}</p>}
+              {!isPhysician && <p className="text-[12px] text-slate-500">Triage nurses can edit and save the draft. Finalising requires a physician.</p>}
+              {msg && <p className={cx('cf-rise text-xs', msg.ok ? 'text-brand' : 'text-rose-600')}>{msg.text}</p>}
             </div>
           </Panel>
 
           <Panel title="Audit trail" icon={<Icon d={ICONS.clock} />}>
             {s.audit.length === 0 ? (
-              <p className="text-sm text-zinc-500">No audit events (legacy record).</p>
+              <p className="text-sm text-slate-500">No audit events (legacy record).</p>
             ) : (
               <ol className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {[...s.audit].reverse().map((a, i) => (
                   <li key={i} className="flex gap-2.5 text-xs">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-zinc-600" />
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-slate-300" />
                     <div className="min-w-0">
-                      <p className="text-zinc-300">
-                        <span className="font-mono text-[11px] text-teal-200/80">{a.actor}</span> · {a.action.replace(/_/g, ' ')}
+                      <p className="text-slate-700">
+                        <span className="font-mono text-[12px] text-brand">{a.actor}</span> · {a.action.replace(/_/g, ' ')}
                       </p>
-                      <p className="truncate text-[11px] text-zinc-500">
+                      <p className="truncate text-[12px] text-slate-500">
                         {new Date(a.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'medium' })}
                         {a.detail ? ` · ${a.detail}` : ''}
                       </p>
@@ -549,7 +555,7 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
 
           {s.ai_meta && (
             <Panel title="Model routing" icon={<Icon d={ICONS.route} />}>
-              <p className="text-xs text-zinc-300">{s.ai_meta.router}</p>
+              <p className="text-xs text-slate-700">{s.ai_meta.router}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {s.ai_meta.models.map(m => (
                   <Badge key={m}>{m}</Badge>
@@ -564,13 +570,13 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
                     ['Total', s.ai_meta.latency_ms.total],
                   ] as const
                 ).map(([l, v]) => (
-                  <div key={l} className="rounded-lg bg-white/[0.03] py-1.5">
-                    <p className="text-[10px] text-zinc-500">{l}</p>
-                    <p className="font-mono text-xs text-zinc-200">{v !== undefined ? `${v}ms` : '—'}</p>
+                  <div key={l} className="rounded-lg bg-mist py-1.5">
+                    <p className="text-[11px] text-slate-500">{l}</p>
+                    <p className="font-mono text-xs text-ink">{v !== undefined ? `${v}ms` : '—'}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[10px] text-zinc-600">
+              <p className="mt-2 text-[11px] text-slate-400">
                 Prompt Guard max score {((s.ai_meta.prompt_guard_score ?? 0) * 100).toFixed(1)}% · {s.ai_meta.rules_version}
                 {s.ai_meta.fallback_used ? ' · rules-only fallback' : ''}
               </p>

@@ -1,0 +1,276 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element -- remote editorial photography, sized by CSS */
+import Link from 'next/link';
+import { useState } from 'react';
+import { cx, Icon, ICONS, Logo } from './ui';
+
+// Unsplash photography (free to use under the Unsplash License).
+const img = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+export const PHOTOS = {
+  hero: 'photo-1758691462321-9b6c98c40f7e', // doctor in conversation with an elderly patient
+  consult: 'photo-1596522868339-a476e327e5e2', // caregiver listening to an older man
+  doctorRed: 'photo-1659353888906-adb3e0041693', // Indian doctor on a red backdrop
+  scans: 'photo-1758691462353-36b215702253', // doctor explaining scans on a tablet
+  stethYellow: 'photo-1655313719612-8248b2c4d1e7',
+  stethBlue: 'photo-1655913197692-012897652d13',
+  tablet: 'photo-1666886573531-48d2e3c2b684', // clinician reviewing on a tablet
+  corridor: 'photo-1517120026326-d87759a7b63b', // busy hospital corridor
+  ward: 'photo-1710074213374-e68503a1b795',
+};
+
+function Photo({ id, w, alt, className, priority }: { id: string; w: number; alt: string; className?: string; priority?: boolean }) {
+  return <img src={img(id, w)} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className={cx('bg-[#cfd8d6] object-cover', className)} />;
+}
+
+/* Medical line art: an ECG trace that draws itself */
+export function Ecg({ className, stroke = '#0b4f4a' }: { className?: string; stroke?: string }) {
+  return (
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className={className} aria-hidden>
+      <path
+        className="cf-ecg"
+        d="M0 70 H260 l18 -6 l14 6 H360 l12 -48 l16 92 l14 -64 l10 20 H520 l20 -10 l20 10 H700 l12 -48 l16 92 l14 -64 l10 20 H860 l18 -6 l14 6 H1200"
+        fill="none"
+        stroke={stroke}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+const QUOTES = [
+  { text: 'मुझे दो दिन से तेज़ बुखार है', lang: 'Hindi · voice note', tone: 'bg-brand', delay: '0s', pos: 'right-[6%] top-[22%]' },
+  { text: 'Left chest mein bhari pain ho raha hai…', lang: 'Hinglish · flagged ESI ≤ 2', tone: 'bg-rose-500', delay: '1.2s', pos: 'right-[16%] top-[40%]' },
+  { text: 'माझ्या पोटात उजव्या बाजूला दुखत आहे', lang: 'Marathi · typed', tone: 'bg-amber-500', delay: '2.1s', pos: 'right-[4%] top-[57%]' },
+];
+
+export function Hero() {
+  return (
+    <section className="relative isolate overflow-hidden">
+      <div className="relative h-[min(92svh,860px)] min-h-[620px] w-full">
+        <Photo priority id={PHOTOS.hero} w={1800} alt="A doctor in conversation with an elderly patient" className="cf-ken absolute inset-0 size-full" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-b from-transparent via-white/75 to-white" />
+
+        {/* floating multilingual quotes — illustrative */}
+        <div className="pointer-events-none absolute inset-0 hidden lg:block">
+          {QUOTES.map(q => (
+            <div key={q.text} className={cx('cf-float absolute max-w-[300px] rounded-2xl bg-white/85 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 backdrop-blur-md', q.pos)} style={{ animationDelay: q.delay }}>
+              <p className="text-[15px] font-medium leading-snug text-ink">“{q.text}”</p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                <span className={cx('size-1.5 rounded-full', q.tone)} /> {q.lang}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1320px] px-5 pb-14 sm:px-8">
+          <Ecg className="mb-2 h-10 w-full max-w-[720px] opacity-70" />
+          <h1 className="cf-display cf-rise text-[clamp(3.2rem,9.5vw,8.6rem)] font-bold text-ink">
+            Triage that <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">listens.</span>
+          </h1>
+          <div className="cf-rise mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" style={{ animationDelay: '120ms' }}>
+            <p className="max-w-xl text-[17px] leading-relaxed text-slate-600">
+              CareFlow turns a patient&apos;s own words — typed, spoken in Hindi, Marathi or Hinglish, or photographed from a report — into a structured, source-linked case, and puts the most urgent patient in front of a clinician first.
+            </p>
+            <div className="flex shrink-0 gap-2.5">
+              <Link href="#intake" className="whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[14px] font-semibold text-white transition hover:bg-ink/85 sm:px-6 sm:py-3.5 sm:text-[15px]">
+                Start an assessment
+              </Link>
+              <Link href="#how" className="whitespace-nowrap rounded-full border border-slate-300 bg-white/70 px-5 py-3 text-[14px] font-semibold text-ink backdrop-blur transition hover:bg-white sm:px-6 sm:py-3.5 sm:text-[15px]">
+                How it works
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FactRow() {
+  const facts = [
+    ['8', 'languages, including code-mixed Hinglish'],
+    ['1–3 s', 'measured from intake to structured case'],
+    ['22M', 'parameter classifier screens every input'],
+    ['0', 'diagnoses — by design, a clinician decides'],
+  ];
+  return (
+    <section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-4">
+      {facts.map(([n, l]) => (
+        <div key={l} className="border-t border-ink/15 pt-5">
+          <p className="cf-display text-5xl font-bold text-ink sm:text-6xl">{n}</p>
+          <p className="mt-2 max-w-[220px] text-[15px] leading-snug text-slate-500">{l}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+const STORY = [
+  {
+    key: 'Listens',
+    title: ['Listens in', 'their language.'],
+    body: 'Voice notes in eight languages, each kept as its own traceable source with a confidence score. Hinglish stays in Latin script, reports are read on the device, and anything uncertain is flagged — never silently “corrected”.',
+    photo: PHOTOS.consult,
+    alt: 'A clinician listening carefully to a patient',
+  },
+  {
+    key: 'Flags',
+    title: ['Flags what', 'can’t wait.'],
+    body: 'Deterministic multilingual rules for chest pain, breathlessness, stroke signs, bleeding and danger-zone vitals run on every case. They can only raise urgency. Injected instructions are caught by a dedicated classifier and held for review.',
+    photo: PHOTOS.stethYellow,
+    alt: 'A stethoscope on a bright yellow background',
+  },
+  {
+    key: 'Defers',
+    title: ['Defers to the', 'clinician.'],
+    body: 'CareFlow never diagnoses. It drafts an SBAR referral note with every claim linked to its source; a nurse can edit it, and only a physician can approve or override the priority — with a reason, on the record.',
+    photo: PHOTOS.doctorRed,
+    alt: 'A doctor in a white coat with a stethoscope',
+  },
+];
+
+export function Story() {
+  const [i, setI] = useState(0);
+  const s = STORY[i];
+  return (
+    <section className="px-3 sm:px-5">
+      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[40px] bg-[#0b3b3c] text-white">
+        <Ecg className="pointer-events-none absolute inset-x-0 bottom-8 h-24 w-full opacity-20" stroke="#9fe3d1" />
+        <div className="relative grid gap-10 p-6 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+          <div className="flex flex-col">
+            <div className="flex gap-2" role="tablist" aria-label="What CareFlow does">
+              {STORY.map((t, j) => (
+                <button key={t.key} role="tab" aria-selected={i === j} onClick={() => setI(j)} className={cx('rounded-full px-5 py-2 text-[15px] font-medium transition', i === j ? 'bg-white text-[#0b3b3c]' : 'text-white/75 ring-1 ring-inset ring-white/25 hover:text-white')}>
+                  {t.key}
+                </button>
+              ))}
+            </div>
+            <h2 key={s.key} className="cf-display cf-rise mt-12 text-[clamp(2.8rem,6vw,5.6rem)] font-bold">
+              {s.title[0]}
+              <br />
+              <span className="font-serif font-normal italic tracking-[-0.02em] text-[#9fe3d1]">{s.title[1]}</span>
+            </h2>
+            <p key={s.key + 'b'} className="cf-rise mt-8 max-w-lg text-[17px] leading-relaxed text-white/75" style={{ animationDelay: '80ms' }}>
+              {s.body}
+            </p>
+          </div>
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] lg:aspect-auto lg:min-h-[560px]">
+            {STORY.map((t, j) => (
+              <Photo key={t.key} id={t.photo} w={1200} alt={t.alt} className={cx('absolute inset-0 size-full transition-all duration-700', i === j ? 'scale-100 opacity-100' : 'scale-105 opacity-0')} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const STEPS = [
+  { n: '01', t: 'Describe it, your way', d: 'Type, speak or photograph a report. Explicit consent is recorded before anything is processed.', photo: PHOTOS.corridor, alt: 'A busy hospital corridor' },
+  { n: '02', t: 'Safety checks run first', d: 'Prompt Guard screens for manipulation while multilingual red-flag rules and vitals thresholds set an urgency floor.', photo: PHOTOS.stethBlue, alt: 'A stethoscope on a pale blue background' },
+  { n: '03', t: 'A small model structures it', d: 'GPT-OSS-20B builds the summary, timeline, ESI proposal and follow-up questions — validated and scrubbed of diagnoses.', photo: PHOTOS.ward, alt: 'A bright, quiet hospital ward' },
+  { n: '04', t: 'A clinician decides', d: 'The case joins a queue sorted by urgency. A physician reviews the evidence and approves or overrides.', photo: PHOTOS.scans, alt: 'A doctor explaining results to a patient on a tablet' },
+];
+
+export function HowItWorks() {
+  return (
+    <section id="how" className="mx-auto max-w-[1320px] scroll-mt-20 px-5 py-24 sm:px-8">
+      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <h2 className="cf-display max-w-3xl text-[clamp(2.6rem,5.5vw,4.8rem)] font-bold text-ink">
+          From first words to a <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">clinician&apos;s sign-off.</span>
+        </h2>
+        <p className="max-w-sm text-[16px] leading-relaxed text-slate-500">Four steps, about two seconds of compute, and a human at the end of every one of them.</p>
+      </div>
+      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map(s => (
+          <article key={s.n} className="group">
+            <div className="overflow-hidden rounded-[28px]">
+              <Photo id={s.photo} w={800} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />
+            </div>
+            <p className="mt-5 font-mono text-[13px] text-brand">{s.n}</p>
+            <h3 className="mt-1 text-[21px] font-semibold tracking-tight text-ink">{s.t}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-500">{s.d}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const GUARDS = [
+  [ICONS.shield, 'Non-diagnostic by construction', 'Outputs ESI 1–5 and routing only. A post-filter removes diagnosis and medication wording.'],
+  [ICONS.alert, 'Rules can only escalate', 'Deterministic red-flag rules run on every case and can never lower the model’s urgency.'],
+  [ICONS.layers, 'Every claim has a source', 'Flags and timeline events link to the exact excerpt in a message, voice note or report.'],
+  [ICONS.pulse, 'No fake defaults', 'No score is shown before analysis. When the model is unsure, urgency defaults to ESI 3 — never “low”.'],
+  [ICONS.user, 'Role-based review', 'Nurses edit drafts; only physicians finalise. Every action lands in an audit trail.'],
+  [ICONS.trash, 'Consent & erasure', 'DPDP consent is enforced by the server. Patients can withdraw and delete in one click.'],
+] as const;
+
+export function SafetySection() {
+  return (
+    <section id="safety" className="scroll-mt-20 bg-mist py-24">
+      <div className="mx-auto grid max-w-[1320px] gap-14 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p className="text-[14px] font-semibold text-brand">Safety, by design</p>
+          <h2 className="cf-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] font-bold text-ink">
+            The AI structures. The rules protect. <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">The clinician decides.</span>
+          </h2>
+          <div className="relative mt-10 overflow-hidden rounded-[32px]">
+            <Photo id={PHOTOS.stethBlue} w={1200} alt="A stethoscope on a pale blue background" className="aspect-[16/10] w-full" />
+          </div>
+        </div>
+        <ul className="grid content-start gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:mt-24">
+          {GUARDS.map(([d, t, b]) => (
+            <li key={t} className="bg-white p-6">
+              <span className="flex size-10 items-center justify-center rounded-full bg-mint text-brand">
+                <Icon d={d} className="size-[18px]" />
+              </span>
+              <p className="mt-4 text-[16px] font-semibold tracking-tight text-ink">{t}</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-slate-500">{b}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="relative overflow-hidden bg-ink text-white">
+      <div className="mx-auto max-w-[1320px] px-5 pt-16 sm:px-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
+          <div className="max-w-sm space-y-4">
+            <Logo light />
+            <p className="text-[14px] leading-relaxed text-white/60">A non-diagnostic, human-in-the-loop triage assistant. Built for Problem Statement 4 · Tredence × IIT (BHU) Hackathon 2026.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-10 text-[14px]">
+            <div className="space-y-2.5">
+              <p className="text-white/40">Product</p>
+              <Link href="/#intake" className="block text-white/80 hover:text-white">Patient intake</Link>
+              <Link href="/dashboard" className="block text-white/80 hover:text-white">Clinician console</Link>
+              <Link href="/#safety" className="block text-white/80 hover:text-white">Safety</Link>
+            </div>
+            <div className="space-y-2.5">
+              <p className="text-white/40">In an emergency</p>
+              <p className="text-white/80">Call <span className="font-semibold text-white">108</span></p>
+              <p className="max-w-[180px] text-white/50">CareFlow does not replace emergency services or medical advice.</p>
+            </div>
+          </div>
+        </div>
+        <p aria-hidden className="cf-display mt-16 select-none text-[clamp(5rem,21vw,19rem)] font-bold text-white/[0.07]">
+          careflow.
+        </p>
+        <div className="flex flex-col justify-between gap-2 border-t border-white/10 py-6 text-[12px] text-white/40 sm:flex-row">
+          <span>Photography via Unsplash.</span>
+          <span>Prototype — not clinically validated.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

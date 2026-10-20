@@ -20,17 +20,17 @@ function Metric({ label, value, state }: { label: string; value: string; state: 
   return (
     <span className="flex shrink-0 items-center gap-2 px-3">
       <span className="relative flex size-1.5">
-        {state === 'ok' && <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-400 opacity-60" />}
-        <span className={cx('relative inline-flex size-1.5 rounded-full', state === 'ok' && 'bg-teal-400', state === 'warn' && 'bg-amber-400', state === 'down' && 'bg-rose-500', state === 'idle' && 'bg-zinc-600')} />
+        {state === 'ok' && <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />}
+        <span className={cx('relative inline-flex size-1.5 rounded-full', state === 'ok' && 'bg-brand', state === 'warn' && 'bg-amber-400', state === 'down' && 'bg-rose-500', state === 'idle' && 'bg-slate-300')} />
       </span>
-      <span className="text-zinc-500">{label}</span>
-      <span className="font-mono text-zinc-200 tabular-nums">{value}</span>
+      <span className="text-slate-500">{label}</span>
+      <span className="font-mono text-ink tabular-nums">{value}</span>
     </span>
   );
 }
 
 // Live system telemetry — every number here is measured, nothing is hard-coded.
-export function TelemetryBar({ lastRun }: { lastRun?: LastRun | null }) {
+export function TelemetryBar({ lastRun, className }: { lastRun?: LastRun | null; className?: string }) {
   const [h, setH] = useState<Health | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -76,15 +76,15 @@ export function TelemetryBar({ lastRun }: { lastRun?: LastRun | null }) {
   );
 
   return (
-    <div className="border-b border-white/[0.06] bg-black/30 text-[11px]">
+    <div className={cx("overflow-hidden border-line bg-white text-[12px]", className ?? "border-b")}>
       <div className="relative mx-auto max-w-[1400px] overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#07090d] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#07090d] to-transparent" />
-        <div className="cf-marquee flex w-max items-center py-2 hover:[animation-play-state:paused]">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent" />
+        <div className="cf-marquee flex w-max items-center py-2.5 hover:[animation-play-state:paused]">
           {items}
-          <span className="px-3 text-zinc-700">/</span>
+          <span className="px-3 text-slate-300">/</span>
           {items}
-          <span className="px-3 text-zinc-700">/</span>
+          <span className="px-3 text-slate-300">/</span>
         </div>
       </div>
     </div>

@@ -128,103 +128,88 @@
     @apply font-sans;
   }
 }
-/* ───────────── CareFlow workspace ───────────── */
-:root {
-  --cf-bg: #07090d;
-  --cf-panel: rgba(17, 20, 27, 0.72);
-  --cf-line: rgba(255, 255, 255, 0.07);
-  --cf-accent: #2dd4bf;
+/* ───────────── CareFlow design system (light, editorial) ───────────── */
+@theme inline {
+  --color-ink: #0e1a24;
+  --color-brand: #0b4f4a;
+  --color-brand-hover: #0f625b;
+  --color-mint: #dff3ec;
+  --color-mist: #f4f6f5;
+  --color-line: #e5e9ea;
+  --font-serif: var(--font-instrument-serif);
 }
 
-html.dark body {
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(45, 212, 191, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(99, 102, 241, 0.07), transparent 60%),
-    var(--cf-bg);
-  color: #e4e4e7;
-}
-
-.cf-grid-bg {
-  background-image: linear-gradient(var(--cf-line) 1px, transparent 1px), linear-gradient(90deg, var(--cf-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at top, black 20%, transparent 70%);
+body {
+  background: #ffffff;
+  color: var(--color-ink);
 }
 
 .cf-panel {
-  background: var(--cf-panel);
-  border: 1px solid var(--cf-line);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 2px rgba(14, 26, 36, 0.04), 0 12px 32px -18px rgba(14, 26, 36, 0.18);
 }
 
-/* v0-style shimmering skeleton */
-.cf-shimmer {
-  position: relative;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
+.cf-input {
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-mist);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
+.cf-input::placeholder { color: #9aa5ad; }
+.cf-input:focus { background: #fff; border-color: rgba(11, 79, 74, 0.55); box-shadow: 0 0 0 4px rgba(11, 79, 74, 0.1); }
+
+/* v0-style shimmering skeleton */
+.cf-shimmer { position: relative; overflow: hidden; background: #eef1f2; }
 .cf-shimmer::after {
   content: '';
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.14), transparent);
-  animation: cf-shimmer 1.4s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: cf-shimmer 1.3s infinite;
 }
-@keyframes cf-shimmer {
-  100% { transform: translateX(100%); }
-}
+@keyframes cf-shimmer { 100% { transform: translateX(100%); } }
 
-/* shimmering text */
 .cf-shimmer-text {
-  background: linear-gradient(90deg, #71717a 0%, #f4f4f5 40%, #71717a 80%);
+  background: linear-gradient(90deg, #8a979f 0%, #0e1a24 40%, #8a979f 80%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: cf-text-sweep 1.8s linear infinite;
 }
-@keyframes cf-text-sweep {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+@keyframes cf-text-sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-@keyframes cf-ring {
-  0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
-  100% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
-}
+@keyframes cf-ring { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.45); } 100% { box-shadow: 0 0 0 9px rgba(229, 72, 77, 0); } }
 .cf-ring-urgent { animation: cf-ring 1.6s ease-out infinite; }
 
-@keyframes cf-rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.cf-rise { animation: cf-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes cf-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cf-rise { animation: cf-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-@keyframes cf-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.cf-marquee { animation: cf-marquee 40s linear infinite; }
+@keyframes cf-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cf-marquee { animation: cf-marquee 45s linear infinite; }
+
+@keyframes cf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.cf-float { animation: cf-float 6s ease-in-out infinite; }
+
+@keyframes cf-ken { from { transform: scale(1.06); } to { transform: scale(1); } }
+.cf-ken { animation: cf-ken 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* ECG line draw */
+@keyframes cf-draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+.cf-ecg { stroke-dasharray: 1200; animation: cf-draw 3.2s ease-out 0.3s both; }
+
+.cf-display { letter-spacing: -0.045em; line-height: 0.92; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-shimmer::after, .cf-shimmer-text, .cf-ring-urgent, .cf-rise, .cf-marquee { animation: none; }
+  .cf-shimmer::after, .cf-shimmer-text, .cf-ring-urgent, .cf-rise, .cf-marquee, .cf-float, .cf-ken, .cf-ecg { animation: none; }
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 8px; }
-
-.cf-input {
-  width: 100%;
-  border-radius: 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.25);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.875rem;
-  color: #f4f4f5;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.cf-input::placeholder { color: #52525b; }
-.cf-input:focus { border-color: rgba(45, 212, 191, 0.5); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.12); }
-select.cf-input option { background: #0b0e13; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #d7dde0; border-radius: 9px; }

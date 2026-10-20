@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppNav, Badge, Bar, ConfidenceBadge, EsiMeter, Icon, ICONS, Panel, Pipeline, Skeleton, SourceChip, Waveform, cx, esiTone, useCountUp } from '@/components/careflow/ui';
 import { TelemetryBar, type LastRun } from '@/components/careflow/telemetry';
+import { Footer, FactRow, Hero, HowItWorks, SafetySection, Story } from '@/components/careflow/landing';
 import { ApiError, compressImage, fetchJson, runOcr, speak, useRecorder, useStored } from '@/components/careflow/client';
 import { CONSENT_VERSION, ESI_LABELS, LANGUAGES, type Conflict, type TriageCase } from '@/lib/triage/types';
 
@@ -73,6 +74,25 @@ export default function IntakePage() {
     const id = setInterval(() => setStep(s => Math.min(s + 1, STEPS.length - 2)), 650);
     return () => clearInterval(id);
   }, [phase]);
+
+  // A record stored on this device may have been deleted (by the patient elsewhere or a physician) — forget it if so.
+  const refId = caseRef?.id;
+  const refToken = caseRef?.token;
+  useEffect(() => {
+    if (!refId || !refToken) return;
+    let alive = true;
+    fetch(`/api/cases/${refId}`, { headers: { "x-withdraw-token": refToken } })
+      .then(r => {
+        if (alive && r.status === 404) {
+          setMemRef(null);
+          setStoredRef(null);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [refId, refToken, setStoredRef]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
 
@@ -168,46 +188,54 @@ export default function IntakePage() {
 
   return (
     <div className="relative min-h-screen">
-      <div className="cf-grid-bg pointer-events-none absolute inset-x-0 top-0 h-[520px]" />
-      <AppNav />
-      <TelemetryBar lastRun={lastRun} />
+      <AppNav variant="overlay" />
+      <Hero />
+      <FactRow />
 
-      <main className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-6 sm:px-6">
-        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <main id="intake" className="relative scroll-mt-16 bg-mist px-0 py-20 sm:py-24">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-300/80">Agentic triage workspace</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Tell us what&apos;s wrong — in your own language.</h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">Type, speak, or attach a report. CareFlow structures it for the care team and flags anything urgent. It does not diagnose — a clinician makes every decision.</p>
+            <p className="text-[14px] font-semibold text-brand">Patient assessment</p>
+            <h2 className="cf-display mt-3 text-[clamp(2.4rem,5vw,4.2rem)] font-bold text-ink">
+              Tell us what&apos;s wrong — <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">in your own words.</span>
+            </h2>
+            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-slate-500">Type, speak, or attach a report. CareFlow structures it for the care team and flags anything urgent. It does not diagnose — a clinician makes every decision.</p>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map(p => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => {
-                  setForm({ patient_name: p.patient_name, age: p.age, gender: p.gender, language: p.language, symptoms: p.symptoms });
-                  setClips([]);
-                }}
-                className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-teal-400/40 hover:text-teal-200"
-              >
-                {p.label}
-              </button>
-            ))}
+          <div className="lg:max-w-[440px]">
+            <p className="mb-2 text-[12px] font-medium text-slate-500">Try a sample case</p>
+            <div className="flex flex-wrap gap-2">
+              {PRESETS.map(p => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setForm({ patient_name: p.patient_name, age: p.age, gender: p.gender, language: p.language, symptoms: p.symptoms });
+                    setClips([]);
+                  }}
+                  className="rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-medium text-ink shadow-[0_1px_2px_rgba(14,26,36,0.05)] transition hover:border-brand/40 hover:text-brand"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
+        <TelemetryBar lastRun={lastRun} className="mb-5 rounded-full border shadow-[0_1px_2px_rgba(14,26,36,0.04)]" />
+
         {error && (
-          <div role="alert" className="cf-rise mb-4 flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-100">
+          <div role="alert" className="cf-rise mb-4 flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">
             <span className="flex items-center gap-2">
               <Icon d={ICONS.alert} /> {error.msg}
             </span>
             <span className="flex gap-2">
               {error.retry && (
-                <button onClick={error.retry} className="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-semibold hover:bg-rose-500/30">
+                <button onClick={error.retry} className="rounded-md bg-rose-100 px-2.5 py-1 text-xs font-semibold hover:bg-rose-200">
                   Retry
                 </button>
               )}
-              <button onClick={() => setError(null)} aria-label="Dismiss" className="text-rose-200/70 hover:text-white">
+              <button onClick={() => setError(null)} aria-label="Dismiss" className="text-rose-700/80 hover:text-rose-900">
                 <Icon d={ICONS.x} />
               </button>
             </span>
@@ -252,54 +280,54 @@ export default function IntakePage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="symptoms" className="text-[11px] font-medium text-zinc-400">
+                  <label htmlFor="symptoms" className="text-[12px] font-medium text-slate-500">
                     Symptoms — when did they start, how have they changed?
                   </label>
-                  <span className="text-[10px] text-zinc-600">{form.symptoms.length}/4000</span>
+                  <span className="text-[11px] text-slate-400">{form.symptoms.length}/4000</span>
                 </div>
                 <textarea id="symptoms" rows={4} maxLength={4000} value={form.symptoms} onChange={set('symptoms')} placeholder="e.g. Mujhe 2 din se bukhar aur sir dard hai…" className="cf-input resize-none leading-relaxed" />
               </div>
 
               {/* Voice dictation */}
-              <div className={cx('rounded-xl border p-3 transition', rec.state === 'recording' && rec.target === 'intake' ? 'border-rose-500/40 bg-rose-500/[0.06]' : 'border-white/[0.06] bg-white/[0.02]')}>
+              <div className={cx('rounded-xl border p-3 transition', rec.state === 'recording' && rec.target === 'intake' ? 'border-rose-300 bg-rose-50' : 'border-line bg-mist')}>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={dictate}
                     disabled={rec.state === 'transcribing' || (rec.state === 'recording' && rec.target !== 'intake')}
-                    className={cx('relative flex size-10 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40', rec.state === 'recording' && rec.target === 'intake' ? 'bg-rose-500 text-white' : 'bg-teal-400 text-[#04201c] hover:bg-teal-300')}
+                    className={cx('relative flex size-10 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40', rec.state === 'recording' && rec.target === 'intake' ? 'bg-rose-500 text-white' : 'bg-brand text-white hover:bg-brand-hover')}
                     aria-label={rec.state === 'recording' ? 'Stop recording' : 'Start voice dictation'}
                   >
-                    {rec.state === 'recording' && rec.target === 'intake' && <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/40" />}
+                    {rec.state === 'recording' && rec.target === 'intake' && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/40" />}
                     {rec.state === 'recording' && rec.target === 'intake' ? <span className="size-3 rounded-sm bg-white" /> : <Icon d={ICONS.mic} className="size-4" />}
                   </button>
                   <div className="min-w-0 flex-1">
                     {rec.state === 'recording' && rec.target === 'intake' ? (
                       <div className="flex items-center gap-3">
                         <Waveform levels={rec.levels} active />
-                        <span className="font-mono text-xs text-rose-200 tabular-nums">0:{String(rec.seconds).padStart(2, '0')}</span>
+                        <span className="font-mono text-xs text-rose-700 tabular-nums">0:{String(rec.seconds).padStart(2, '0')}</span>
                       </div>
                     ) : rec.state === 'transcribing' && rec.target === 'intake' ? (
                       <p className="cf-shimmer-text text-sm font-medium">Whisper-v3 transcribing ({form.language})…</p>
                     ) : (
                       <>
-                        <p className="text-sm font-medium text-zinc-200">Speak instead of typing</p>
-                        <p className="text-[11px] text-zinc-500">Whisper-v3 · {LANGUAGES.find(l => l.value === form.language)?.whisper} · each note is kept as a separate, traceable source</p>
+                        <p className="text-sm font-medium text-ink">Speak instead of typing</p>
+                        <p className="text-[12px] text-slate-500">Whisper-v3 · {LANGUAGES.find(l => l.value === form.language)?.whisper} · each note is kept as a separate, traceable source</p>
                       </>
                     )}
                   </div>
                 </div>
-                {rec.error && <p className="mt-2 text-xs text-rose-300">{rec.error}</p>}
+                {rec.error && <p className="mt-2 text-xs text-rose-600">{rec.error}</p>}
                 {clips.length > 0 && (
                   <ul className="mt-3 space-y-2">
                     {clips.map((cl, i) => (
-                      <li key={cl.id} className="cf-rise rounded-lg border border-white/[0.06] bg-black/20 p-2.5">
+                      <li key={cl.id} className="cf-rise rounded-lg border border-line bg-mist p-2.5">
                         <div className="mb-1 flex items-center justify-between gap-2">
                           <span className="flex items-center gap-1.5">
                             <Badge tone="violet">V{i + 1}</Badge>
                             <ConfidenceBadge value={cl.confidence} />
                           </span>
-                          <button type="button" onClick={() => setClips(cs => cs.filter(x => x.id !== cl.id))} className="text-zinc-500 hover:text-rose-300" aria-label="Remove voice note">
+                          <button type="button" onClick={() => setClips(cs => cs.filter(x => x.id !== cl.id))} className="text-slate-500 hover:text-rose-600" aria-label="Remove voice note">
                             <Icon d={ICONS.x} />
                           </button>
                         </div>
@@ -307,11 +335,11 @@ export default function IntakePage() {
                           value={cl.text}
                           rows={2}
                           onChange={e => setClips(cs => cs.map(x => (x.id === cl.id ? { ...x, text: e.target.value } : x)))}
-                          className="w-full resize-none bg-transparent text-sm text-zinc-200 outline-none"
+                          className="w-full resize-none bg-transparent text-sm text-ink outline-none"
                           aria-label="Edit transcript"
                         />
                         {cl.warnings.map(w => (
-                          <p key={w} className="text-[11px] text-amber-300">
+                          <p key={w} className="text-[12px] text-amber-700">
                             ⚠ {w}
                           </p>
                         ))}
@@ -322,23 +350,23 @@ export default function IntakePage() {
               </div>
 
               {/* Report / photo */}
-              <div className="rounded-xl border border-dashed border-white/[0.1] p-3">
+              <div className="rounded-xl border border-dashed border-slate-300 p-3">
                 {!report ? (
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex size-10 items-center justify-center rounded-full bg-amber-400/10 text-amber-300">
+                      <span className="flex size-10 items-center justify-center rounded-full bg-amber-50 text-amber-700">
                         <Icon d={ICONS.file} className="size-4" />
                       </span>
                       <div>
-                        <p className="text-sm font-medium text-zinc-200">Attach a report, prescription or photo</p>
-                        <p className="text-[11px] text-zinc-500">Text is read on this device (Tesseract OCR) — the image never leaves the browser unless it has no text</p>
+                        <p className="text-sm font-medium text-ink">Attach a report, prescription or photo</p>
+                        <p className="text-[12px] text-slate-500">Text is read on this device (Tesseract OCR) — the image never leaves the browser unless it has no text</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={async () => handleFile(await sampleReportFile())} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-200">
+                      <button type="button" onClick={async () => handleFile(await sampleReportFile())} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-ink">
                         Use sample report
                       </button>
-                      <label className="cursor-pointer rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1]">
+                      <label className="cursor-pointer rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-200">
                         Upload
                         <input type="file" accept="image/*" className="sr-only" onChange={e => e.target.files?.[0] && handleFile(e.target.files[0])} />
                       </label>
@@ -350,8 +378,8 @@ export default function IntakePage() {
                     <img src={report.preview} alt="Attached report" className="size-16 shrink-0 rounded-lg border border-white/10 object-cover" />
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-zinc-200">{report.name}</p>
-                        <button type="button" onClick={() => setReport(null)} className="text-xs text-zinc-500 hover:text-rose-300">
+                        <p className="truncate text-sm font-medium text-ink">{report.name}</p>
+                        <button type="button" onClick={() => setReport(null)} className="text-xs text-slate-500 hover:text-rose-600">
                           Remove
                         </button>
                       </div>
@@ -367,18 +395,18 @@ export default function IntakePage() {
                           {reportHasText ? (
                             <>
                               <ConfidenceBadge value={report.confidence} />
-                              <span className="text-[11px] text-zinc-500">{report.text.length} chars extracted</span>
+                              <span className="text-[12px] text-slate-500">{report.text.length} chars extracted</span>
                             </>
                           ) : (
-                            <span className="text-[11px] text-zinc-400">No readable text — treated as a clinical photo (vision description)</span>
+                            <span className="text-[12px] text-slate-500">No readable text — treated as a clinical photo (vision description)</span>
                           )}
                         </div>
                       )}
-                      {report.status === 'error' && <p className="text-[11px] text-amber-300">{report.error}</p>}
+                      {report.status === 'error' && <p className="text-[12px] text-amber-700">{report.error}</p>}
                       {reportHasText && (
-                        <details className="text-[11px] text-zinc-400">
-                          <summary className="cursor-pointer text-zinc-500 hover:text-zinc-300">Review extracted text</summary>
-                          <textarea value={report.text} onChange={e => setReport(r => (r ? { ...r, text: e.target.value } : r))} rows={5} className="cf-input mt-1.5 font-mono text-[11px]" />
+                        <details className="text-[12px] text-slate-500">
+                          <summary className="cursor-pointer text-slate-500 hover:text-ink">Review extracted text</summary>
+                          <textarea value={report.text} onChange={e => setReport(r => (r ? { ...r, text: e.target.value } : r))} rows={5} className="cf-input mt-1.5 font-mono text-[12px]" />
                         </details>
                       )}
                     </div>
@@ -387,23 +415,23 @@ export default function IntakePage() {
               </div>
 
               {/* DPDP consent — required before any processing or Supabase insert */}
-              <label htmlFor="dpdp-consent" className={cx('flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition', consent ? 'border-teal-400/30 bg-teal-400/[0.05]' : 'border-white/[0.06]')}>
-                <input id="dpdp-consent" type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-teal-400" />
-                <span className="text-[11px] leading-relaxed text-zinc-400">
-                  <strong className="text-zinc-200">Consent (DPDP Act, 2023).</strong> I agree that CareFlow may process my symptoms, voice notes and reports with AI to prepare a triage summary, and store them for review by the hospital care team. I can withdraw consent and delete my record at any time from this page. CareFlow does not diagnose or prescribe.
+              <label htmlFor="dpdp-consent" className={cx('flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition', consent ? 'border-brand/30 bg-mint/50' : 'border-line')}>
+                <input id="dpdp-consent" type="checkbox" required checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[#0b4f4a]" />
+                <span className="text-[12px] leading-relaxed text-slate-500">
+                  <strong className="text-ink">Consent (DPDP Act, 2023).</strong> I agree that CareFlow may process my symptoms, voice notes and reports with AI to prepare a triage summary, and store them for review by the hospital care team. I can withdraw consent and delete my record at any time from this page. CareFlow does not diagnose or prescribe.
                 </span>
               </label>
 
-              <button type="submit" disabled={!canSubmit} className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-teal-400 px-5 py-3 text-sm font-semibold text-[#04201c] transition hover:bg-teal-300 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-zinc-500">
+              <button type="submit" disabled={!canSubmit} className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-ink px-5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
                 {phase === 'processing' ? (
                   <>
-                    <span className="size-4 animate-spin rounded-full border-2 border-[#04201c]/30 border-t-[#04201c]" /> Structuring case…
+                    <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Structuring case…
                   </>
                 ) : (
                   <>Send to care team</>
                 )}
               </button>
-              {!consent && <p className="-mt-2 text-center text-[11px] text-zinc-500">Consent is required before anything is processed.</p>}
+              {!consent && <p className="-mt-2 text-center text-[12px] text-slate-500">Consent is required before anything is processed.</p>}
             </form>
           </Panel>
 
@@ -435,17 +463,17 @@ export default function IntakePage() {
               </div>
             ) : c && s ? (
               <div className="space-y-2">
-                {s.red_flags.length === 0 && c.conflicts.length === 0 && <p className="text-sm text-zinc-500">No warning signs or conflicts detected.</p>}
+                {s.red_flags.length === 0 && c.conflicts.length === 0 && <p className="text-sm text-slate-500">No warning signs or conflicts detected.</p>}
                 {s.red_flags.map((f, i) => (
-                  <div key={i} className="cf-rise rounded-lg border border-rose-500/20 bg-rose-500/[0.06] p-2.5" style={{ animationDelay: `${i * 50}ms` }}>
+                  <div key={i} className="cf-rise rounded-lg border border-rose-200 bg-rose-50 p-2.5" style={{ animationDelay: `${i * 50}ms` }}>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium text-rose-100">{f.label}</p>
+                      <p className="text-sm font-medium text-rose-900">{f.label}</p>
                       <span className="flex shrink-0 items-center gap-1">
                         <Badge tone={f.origin === 'rule' ? 'rose' : 'violet'}>{f.origin === 'rule' ? `Rule · ESI≤${f.esi_floor}` : 'AI'}</Badge>
                         <SourceChip id={f.source_id} sources={s.sources} onSelect={setSelected} active={selected === f.source_id} />
                       </span>
                     </div>
-                    {f.excerpt && <p className="mt-1 line-clamp-2 text-[11px] italic text-rose-200/60">“{f.excerpt}”</p>}
+                    {f.excerpt && <p className="mt-1 line-clamp-2 text-[12px] italic text-rose-700/80">“{f.excerpt}”</p>}
                   </div>
                 ))}
                 {c.conflicts.map((cf, i) => (
@@ -453,7 +481,7 @@ export default function IntakePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Urgency signals, low-confidence inputs and suspicious instructions will appear here, each linked to the source it came from.</p>
+              <p className="text-sm text-slate-500">Urgency signals, low-confidence inputs and suspicious instructions will appear here, each linked to the source it came from.</p>
             )}
           </Panel>
 
@@ -470,14 +498,14 @@ export default function IntakePage() {
                 {c.follow_up_questions.map((q, i) => {
                   const recording = rec.state === 'recording' && rec.target === `fu-${i}`;
                   return (
-                    <div key={i} className="cf-rise rounded-xl border border-white/[0.06] bg-white/[0.02] p-3" style={{ animationDelay: `${i * 60}ms` }}>
+                    <div key={i} className="cf-rise rounded-xl border border-line bg-mist p-3" style={{ animationDelay: `${i * 60}ms` }}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-zinc-100">{q}</p>
-                          {s?.follow_up_questions_en?.[i] && s.follow_up_questions_en[i] !== q && <p className="text-[11px] text-zinc-500">{s.follow_up_questions_en[i]}</p>}
+                          <p className="text-sm font-medium text-ink">{q}</p>
+                          {s?.follow_up_questions_en?.[i] && s.follow_up_questions_en[i] !== q && <p className="text-[12px] text-slate-500">{s.follow_up_questions_en[i]}</p>}
                         </div>
                         <div className="flex shrink-0 gap-1">
-                          <button type="button" onClick={() => speak(q, c.language)} className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100" aria-label="Read question aloud">
+                          <button type="button" onClick={() => speak(q, c.language)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-ink" aria-label="Read question aloud">
                             <Icon d={ICONS.speaker} />
                           </button>
                           <button
@@ -488,7 +516,7 @@ export default function IntakePage() {
                               const t = await rec.start(`fu-${i}`);
                               if (t) setAnswers(a => ({ ...a, [i]: a[i] ? `${a[i]} ${t.text}` : t.text }));
                             }}
-                            className={cx('flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition disabled:opacity-40', recording ? 'bg-rose-500 text-white' : 'bg-white/[0.06] text-zinc-200 hover:bg-white/[0.1]')}
+                            className={cx('flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold transition disabled:opacity-40', recording ? 'bg-rose-500 text-white' : 'bg-slate-100 text-ink hover:bg-slate-200')}
                           >
                             <Icon d={ICONS.mic} className="size-3" />
                             {recording ? `Stop · ${rec.seconds}s` : rec.state === 'transcribing' && rec.target === `fu-${i}` ? '…' : 'Answer'}
@@ -508,13 +536,13 @@ export default function IntakePage() {
                   type="button"
                   disabled={!answered.length || phase !== 'done' || rec.state !== 'idle'}
                   onClick={() => submit(answered.map(([i, a]) => ({ q: c.follow_up_questions[Number(i)], a })))}
-                  className="w-full rounded-xl border border-teal-400/30 bg-teal-400/10 py-2.5 text-sm font-semibold text-teal-100 transition hover:bg-teal-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="w-full rounded-xl border border-brand/30 bg-mint py-2.5 text-sm font-semibold text-brand transition hover:bg-mint/70 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Update assessment with answers
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">After intake, CareFlow asks the questions that would most change the urgency assessment — in the patient&apos;s language, with read-aloud and voice answers.</p>
+              <p className="text-sm text-slate-500">After intake, CareFlow asks the questions that would most change the urgency assessment — in the patient&apos;s language, with read-aloud and voice answers.</p>
             )}
           </Panel>
 
@@ -532,21 +560,21 @@ export default function IntakePage() {
             ) : c && s ? (
               <div className="space-y-4">
                 <div className="space-y-3">
-                  {s.clinical_pathways.length === 0 && <p className="text-sm text-zinc-500">No routing suggestion — clinician to decide.</p>}
+                  {s.clinical_pathways.length === 0 && <p className="text-sm text-slate-500">No routing suggestion — clinician to decide.</p>}
                   {s.clinical_pathways.map((p, i) => (
                     <div key={i} className="space-y-1">
                       <div className="flex justify-between gap-2 text-xs">
-                        <span className="font-medium text-zinc-200">{p.name}</span>
-                        <span className="font-mono text-zinc-500">{p.relevance}</span>
+                        <span className="font-medium text-ink">{p.name}</span>
+                        <span className="font-mono text-slate-500">{p.relevance}</span>
                       </div>
                       <Bar value={p.relevance} tone={i === 0 ? 'teal' : i === 1 ? 'sky' : 'zinc'} />
                     </div>
                   ))}
-                  <p className="text-[10px] text-zinc-600">Routing pathways, not diagnoses. Relevance is model-estimated and uncalibrated.</p>
+                  <p className="text-[11px] text-slate-400">Routing pathways, not diagnoses. Relevance is model-estimated and uncalibrated.</p>
                 </div>
                 {c.missing_info.length > 0 && (
                   <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-amber-300/80">Missing for the clinician</p>
+                    <p className="mb-1.5 text-[12px] font-medium text-amber-700">Missing for the clinician</p>
                     <div className="flex flex-wrap gap-1.5">
                       {c.missing_info.map(m => (
                         <Badge key={m} tone="amber">
@@ -558,7 +586,7 @@ export default function IntakePage() {
                 )}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">Suggested care pathways (e.g. Emergency, same-day OPD) and gaps the clinician will need filled.</p>
+              <p className="text-sm text-slate-500">Suggested care pathways (e.g. Emergency, same-day OPD) and gaps the clinician will need filled.</p>
             )}
           </Panel>
 
@@ -568,24 +596,24 @@ export default function IntakePage() {
               <div className="space-y-1 text-sm">
                 {caseRef ? (
                   <>
-                    <p className="text-zinc-200">
-                      Case <span className="font-mono text-teal-200">{caseRef.id.slice(0, 8)}</span> is in the clinician review queue.
+                    <p className="text-ink">
+                      Case <span className="font-mono text-brand">{caseRef.id.slice(0, 8)}</span> is in the clinician review queue.
                     </p>
-                    <p className="text-[11px] text-zinc-500">Consent {CONSENT_VERSION} recorded · every AI and reviewer action is audit-logged · withdrawal deletes the record.</p>
+                    <p className="text-[12px] text-slate-500">Consent {CONSENT_VERSION} recorded · every AI and reviewer action is audit-logged · withdrawal deletes the record.</p>
                   </>
                 ) : res && !res.persisted ? (
-                  <p className="text-amber-200">{res.warning}</p>
+                  <p className="text-amber-800">{res.warning}</p>
                 ) : (
-                  <p className="text-zinc-500">No record stored on this device yet.</p>
+                  <p className="text-slate-500">No record stored on this device yet.</p>
                 )}
-                {statusNote && <p className="cf-rise text-xs text-teal-200">{statusNote}</p>}
+                {statusNote && <p className="cf-rise text-xs text-brand">{statusNote}</p>}
               </div>
               {caseRef && (
                 <div className="flex shrink-0 gap-2">
-                  <button onClick={checkStatus} className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1]">
+                  <button onClick={checkStatus} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-ink hover:bg-slate-200">
                     Check review status
                   </button>
-                  <button onClick={withdraw} className="flex items-center gap-1.5 rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/10">
+                  <button onClick={withdraw} className="flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
                     <Icon d={ICONS.trash} /> Withdraw consent & delete
                   </button>
                 </div>
@@ -594,8 +622,15 @@ export default function IntakePage() {
           </Panel>
         </div>
 
-        <SafetyStrip />
+        </div>
       </main>
+
+      <div className="py-20 sm:py-24">
+        <Story />
+      </div>
+      <HowItWorks />
+      <SafetySection />
+      <Footer />
     </div>
   );
 }
@@ -603,7 +638,7 @@ export default function IntakePage() {
 function Field({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
     <label className={cx('block', className)}>
-      <span className="mb-1 block text-[11px] font-medium text-zinc-400">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-slate-500">{label}</span>
       {children}
     </label>
   );
@@ -617,30 +652,30 @@ function ResultSummary({ c }: { c: TriageCase }) {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] text-zinc-500">Emergency Severity Index</p>
-          <p className={cx('font-mono text-5xl font-bold tabular-nums', urgent ? 'text-rose-300' : c.esi_level === 3 ? 'text-amber-200' : 'text-teal-200')}>{n || c.esi_level}</p>
+          <p className="text-[12px] text-slate-500">Emergency Severity Index</p>
+          <p className={cx('font-mono text-5xl font-bold tabular-nums', urgent ? 'text-rose-600' : c.esi_level === 3 ? 'text-amber-800' : 'text-brand')}>{n || c.esi_level}</p>
         </div>
         <div className="text-right">
           <Badge tone={esiTone(c.esi_level)}>{ESI_LABELS[c.esi_level]}</Badge>
-          <p className="mt-1.5 text-[11px] text-zinc-500">
+          <p className="mt-1.5 text-[12px] text-slate-500">
             AI {s.esi_ai ?? '—'} · Rules {s.esi_rules ?? '—'}
           </p>
         </div>
       </div>
       <EsiMeter esi={c.esi_level} />
       {urgent && (
-        <div className="cf-rise rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-100">
+        <div className="cf-rise rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
           <strong>Please tell the nurse or front desk now.</strong> Your case has been flagged as potentially urgent. If symptoms get worse, call <span className="font-mono font-bold">108</span>.
         </div>
       )}
       <div className="space-y-1.5 text-sm">
-        <p className="text-zinc-200">{s.chief_complaint}</p>
-        {s.recommended_action && <p className="text-zinc-400">→ {s.recommended_action}</p>}
+        <p className="text-ink">{s.chief_complaint}</p>
+        {s.recommended_action && <p className="text-slate-500">→ {s.recommended_action}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
         <Badge tone={s.uncertainty?.level === 'low' ? 'emerald' : s.uncertainty?.level === 'medium' ? 'amber' : 'rose'}>{s.uncertainty?.level ?? 'unknown'} uncertainty</Badge>
         <Badge>Awaiting clinician review</Badge>
-        <span className="truncate text-[10px] text-zinc-600">{s.ai_meta?.router}</span>
+        <span className="truncate text-[11px] text-slate-400">{s.ai_meta?.router}</span>
       </div>
     </div>
   );
@@ -650,9 +685,9 @@ function ConflictRow({ cf }: { cf: Conflict }) {
   const tone = { conflict: 'amber', low_confidence: 'amber', injection: 'violet', guardrail: 'sky', escalation: 'rose' } as const;
   const label = { conflict: 'Conflict', low_confidence: 'Low confidence', injection: 'Injection', guardrail: 'Guardrail', escalation: 'Escalated' } as const;
   return (
-    <div className="cf-rise rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
+    <div className="cf-rise rounded-lg border border-line bg-mist p-2.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium text-zinc-200">{cf.flag}</p>
+        <p className="text-sm font-medium text-ink">{cf.flag}</p>
         <span className="flex shrink-0 items-center gap-1">
           <Badge tone={tone[cf.kind] ?? 'zinc'}>{label[cf.kind] ?? cf.kind}</Badge>
           {cf.source_ids?.slice(0, 3).map(id => (
@@ -660,7 +695,7 @@ function ConflictRow({ cf }: { cf: Conflict }) {
           ))}
         </span>
       </div>
-      {cf.detail && <p className="mt-1 text-[11px] text-zinc-500">{cf.detail}</p>}
+      {cf.detail && <p className="mt-1 text-[12px] text-slate-500">{cf.detail}</p>}
     </div>
   );
 }
@@ -669,41 +704,19 @@ function EmptyState() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 opacity-60">
-        <span className="font-mono text-5xl font-bold text-zinc-700">–</span>
+        <span className="font-mono text-5xl font-bold text-slate-300">–</span>
         <div className="flex-1">
           <EsiMeter esi={6} size="sm" />
         </div>
       </div>
-      <p className="text-sm text-zinc-500">No assessment yet. CareFlow never shows a default score — the priority appears only after your information has been analysed.</p>
-      <ul className="space-y-1.5 text-[11px] text-zinc-500">
+      <p className="text-sm text-slate-500">No assessment yet. CareFlow never shows a default score — the priority appears only after your information has been analysed.</p>
+      <ul className="space-y-1.5 text-[12px] text-slate-500">
         {STEPS.map((st, i) => (
           <li key={st.label} className="flex items-center gap-2">
-            <span className="font-mono text-zinc-700">{i + 1}</span> {st.label}
+            <span className="font-mono text-slate-300">{i + 1}</span> {st.label}
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function SafetyStrip() {
-  const items = useMemo(
-    () => [
-      ['Non-diagnostic by design', 'Outputs ESI priority and routing only. A scrubber removes diagnosis or medication wording.'],
-      ['Rules can only escalate', 'Deterministic multilingual red-flag rules run on every case and can raise, never lower, urgency.'],
-      ['Every claim has a source', 'Flags and timeline entries link back to the message, voice note or report they came from.'],
-      ['Your data, your choice', 'Explicit DPDP consent, role-restricted access, full audit trail, one-click withdrawal.'],
-    ],
-    [],
-  );
-  return (
-    <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(([t, d]) => (
-        <div key={t} className="rounded-xl border border-white/[0.05] p-4">
-          <p className="text-sm font-medium text-zinc-200">{t}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">{d}</p>
-        </div>
-      ))}
     </div>
   );
 }

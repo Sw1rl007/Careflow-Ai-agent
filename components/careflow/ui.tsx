@@ -10,11 +10,11 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 /* ── Bento panel ─────────────────────────────────────── */
 export function Panel({ title, icon, right, className, children, delay = 0 }: { title?: string; icon?: ReactNode; right?: ReactNode; className?: string; children: ReactNode; delay?: number }) {
   return (
-    <section className={cx('cf-panel cf-rise rounded-2xl p-4 sm:p-5 min-w-0', className)} style={{ animationDelay: `${delay}ms` }}>
+    <section className={cx('cf-panel cf-rise rounded-[28px] p-5 sm:p-6 min-w-0', className)} style={{ animationDelay: `${delay}ms` }}>
       {title && (
-        <header className="mb-3.5 flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-            {icon && <span className="text-teal-300/90">{icon}</span>}
+        <header className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
+            {icon && <span className="text-brand">{icon}</span>}
             {title}
           </h2>
           {right}
@@ -27,22 +27,22 @@ export function Panel({ title, icon, right, className, children, delay = 0 }: { 
 
 /* ── Badges ──────────────────────────────────────────── */
 const TONES = {
-  zinc: 'bg-white/[0.04] text-zinc-300 ring-white/10',
-  teal: 'bg-teal-400/10 text-teal-200 ring-teal-400/25',
-  rose: 'bg-rose-500/10 text-rose-200 ring-rose-400/30',
-  amber: 'bg-amber-400/10 text-amber-200 ring-amber-400/25',
-  sky: 'bg-sky-400/10 text-sky-200 ring-sky-400/25',
-  violet: 'bg-violet-400/10 text-violet-200 ring-violet-400/25',
-  emerald: 'bg-emerald-400/10 text-emerald-200 ring-emerald-400/25',
+  zinc: 'bg-slate-100 text-slate-700 ring-slate-200',
+  teal: 'bg-mint text-brand ring-brand/15',
+  rose: 'bg-rose-50 text-rose-700 ring-rose-200',
+  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+  sky: 'bg-sky-50 text-sky-700 ring-sky-200',
+  violet: 'bg-violet-50 text-violet-700 ring-violet-200',
+  emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
 } as const;
 export type Tone = keyof typeof TONES;
 
 export function Badge({ tone = 'zinc', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset', TONES[tone], className)}>{children}</span>;
+  return <span className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-medium ring-1 ring-inset', TONES[tone], className)}>{children}</span>;
 }
 
 export const esiTone = (esi?: number | null): Tone => (!esi ? 'zinc' : esi <= 2 ? 'rose' : esi === 3 ? 'amber' : 'teal');
-const ESI_BAR = ['', 'bg-rose-500', 'bg-rose-400', 'bg-amber-400', 'bg-teal-400', 'bg-teal-300'];
+const ESI_BAR = ['', 'bg-rose-500', 'bg-rose-400', 'bg-amber-400', 'bg-brand', 'bg-brand'];
 
 /* ── Animated count-up ───────────────────────────────── */
 export function useCountUp(target: number, ms = 600) {
@@ -81,11 +81,11 @@ function EsiMeterInner({ esi, size = 'lg' }: { esi: number; size?: 'lg' | 'sm' }
     <div className={size === 'lg' ? 'space-y-2' : 'space-y-1'}>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map(i => (
-          <div key={i} className={cx('flex-1 rounded-sm transition-all duration-300', size === 'lg' ? 'h-2.5' : 'h-1.5', i === esi && shown === esi ? ESI_BAR[i] : lit(i) ? 'bg-white/15' : 'bg-white/[0.05]')} />
+          <div key={i} className={cx('flex-1 rounded-sm transition-all duration-300', size === 'lg' ? 'h-2.5' : 'h-1.5', i === esi && shown === esi ? ESI_BAR[i] : lit(i) ? 'bg-slate-300' : 'bg-slate-100')} />
         ))}
       </div>
       {size === 'lg' && (
-        <div className="flex justify-between text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+        <div className="flex justify-between text-[11px] font-medium uppercase tracking-wider text-slate-500">
           <span>1 · Resus</span>
           <span>5 · Non-urgent</span>
         </div>
@@ -112,7 +112,7 @@ export function Waveform({ levels, active }: { levels: number[]; active: boolean
   return (
     <div className="flex h-8 items-center gap-[3px]" aria-hidden>
       {levels.map((l, i) => (
-        <span key={i} className={cx('w-[3px] rounded-full transition-[height] duration-75', active ? 'bg-rose-400' : 'bg-zinc-600')} style={{ height: `${Math.max(10, Math.min(100, l * 100))}%` }} />
+        <span key={i} className={cx('w-[3px] rounded-full transition-[height] duration-75', active ? 'bg-rose-400' : 'bg-slate-300')} style={{ height: `${Math.max(10, Math.min(100, l * 100))}%` }} />
       ))}
     </div>
   );
@@ -126,13 +126,13 @@ export function SourceChip({ id, sources, onSelect, active }: { id?: string; sou
   const tone = SOURCE_TONE[src?.type ?? 'text'];
   const title = src ? `${src.label}${src.confidence !== undefined ? ` · ${(src.confidence * 100).toFixed(0)}% confidence` : ''}` : id;
   // Static chip (no handler) renders as a span so it can sit inside other buttons.
-  if (!onSelect) return <span title={title} className={cx('inline-flex items-center rounded px-1 py-px font-mono text-[10px] font-semibold ring-1 ring-inset', TONES[tone])}>{id}</span>;
+  if (!onSelect) return <span title={title} className={cx('inline-flex items-center rounded px-1 py-px font-mono text-[11px] font-semibold ring-1 ring-inset', TONES[tone])}>{id}</span>;
   return (
     <button
       type="button"
       onClick={() => onSelect?.(id)}
       title={src ? `${src.label}${src.confidence !== undefined ? ` · ${(src.confidence * 100).toFixed(0)}% confidence` : ''}` : id}
-      className={cx('inline-flex items-center rounded px-1 py-px font-mono text-[10px] font-semibold ring-1 ring-inset transition hover:brightness-125', TONES[tone], active && 'ring-2 ring-white/60', !onSelect && 'cursor-default')}
+      className={cx('inline-flex items-center rounded px-1 py-px font-mono text-[11px] font-semibold ring-1 ring-inset transition hover:brightness-125', TONES[tone], active && 'ring-2 ring-slate-500', !onSelect && 'cursor-default')}
     >
       {id}
     </button>
@@ -153,12 +153,12 @@ export function Pipeline({ steps, active }: { steps: { label: string; detail: st
         const state = i < active ? 'done' : i === active ? 'active' : 'todo';
         return (
           <li key={s.label} className="flex items-start gap-3">
-            <span className={cx('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ring-1', state === 'done' && 'bg-teal-400/15 text-teal-300 ring-teal-400/40', state === 'active' && 'bg-white/5 text-white ring-white/30', state === 'todo' && 'text-zinc-600 ring-white/10')}>
-              {state === 'done' ? '✓' : state === 'active' ? <span className="size-2 animate-ping rounded-full bg-teal-300" /> : i + 1}
+            <span className={cx('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-1', state === 'done' && 'bg-mint text-brand ring-brand/40', state === 'active' && 'bg-white text-ink ring-brand/50', state === 'todo' && 'text-slate-400 ring-slate-200')}>
+              {state === 'done' ? '✓' : state === 'active' ? <span className="size-2 animate-ping rounded-full bg-brand" /> : i + 1}
             </span>
             <div className="min-w-0">
-              <p className={cx('text-sm font-medium', state === 'active' ? 'cf-shimmer-text' : state === 'done' ? 'text-zinc-300' : 'text-zinc-600')}>{s.label}</p>
-              <p className="text-[11px] text-zinc-500">{s.detail}</p>
+              <p className={cx('text-sm font-medium', state === 'active' ? 'cf-shimmer-text' : state === 'done' ? 'text-slate-700' : 'text-slate-400')}>{s.label}</p>
+              <p className="text-[12px] text-slate-500">{s.detail}</p>
             </div>
           </li>
         );
@@ -174,43 +174,63 @@ export function Bar({ value, tone = 'teal' }: { value: number; tone?: 'teal' | '
     const id = requestAnimationFrame(() => setW(value));
     return () => cancelAnimationFrame(id);
   }, [value]);
-  const color = { teal: 'bg-teal-400', sky: 'bg-sky-400', zinc: 'bg-zinc-500', amber: 'bg-amber-400' }[tone];
+  const color = { teal: 'bg-brand', sky: 'bg-sky-400', zinc: 'bg-slate-400', amber: 'bg-amber-400' }[tone];
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
       <div className={cx('h-full rounded-full transition-[width] duration-700 ease-out', color)} style={{ width: `${Math.max(2, Math.min(100, w))}%` }} />
     </div>
   );
 }
 
 /* ── App chrome ──────────────────────────────────────── */
-export function AppNav() {
+export function Logo({ light }: { light?: boolean }) {
+  return (
+    <Link href="/" className={cx('flex items-center gap-2 text-[22px] font-bold tracking-[-0.04em]', light ? 'text-white' : 'text-ink')} aria-label="CareFlow home">
+      <svg viewBox="0 0 28 28" className="size-6" fill="none" aria-hidden>
+        <path d="M14 2c.9 5.6 3.4 8.6 8.6 9.6l3.4.4-3.4.4C17.4 13.4 14.9 16.4 14 22c-.9-5.6-3.4-8.6-8.6-9.6L2 12l3.4-.4C10.6 10.6 13.1 7.6 14 2Z" fill="currentColor" />
+        <circle cx="22.5" cy="22.5" r="2.5" fill={light ? '#9fe3d1' : '#0b4f4a'} />
+      </svg>
+      <span>
+        careflow<span className={light ? 'text-[#9fe3d1]' : 'text-brand'}>.</span>
+      </span>
+    </Link>
+  );
+}
+
+// variant="overlay": transparent over a hero photo, turns solid white once the page scrolls.
+export function AppNav({ variant = 'solid' }: { variant?: 'solid' | 'overlay' }) {
   const path = usePathname();
-  const tab = (href: string, label: string, short: string) => (
-    <Link href={href} className={cx('whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition', path === href ? 'bg-white/[0.08] text-white' : 'text-zinc-400 hover:text-zinc-200')}>
-      <span className="sm:hidden">{short}</span>
-      <span className="hidden sm:inline">{label}</span>
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (variant !== 'overlay') return;
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [variant]);
+  const clear = variant === 'overlay' && !scrolled;
+  const link = (href: string, label: string) => (
+    <Link href={href} className={cx('text-[14px] font-medium transition', clear ? 'text-white/85 hover:text-white' : path === href ? 'text-ink' : 'text-slate-500 hover:text-ink')}>
+      {label}
     </Link>
   );
   return (
-    <nav className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07090d]/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-teal-300 to-teal-600 text-[#03110f] shadow-[0_0_20px_-4px_rgba(45,212,191,0.6)]">
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 12h4l2-5 4 10 2-5h6" />
-            </svg>
-          </span>
-          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">
-            CareFlow<span className="text-teal-300"> AI</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.02] p-1">
-          {tab('/', 'Patient intake', 'Intake')}
-          {tab('/dashboard', 'Clinician console', 'Console')}
+    <nav className={cx('top-0 z-40 w-full transition-colors duration-300', variant === 'overlay' ? 'fixed' : 'sticky', clear ? 'bg-transparent' : 'border-b border-line bg-white/90 backdrop-blur-xl')}>
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
+        <Logo light={clear} />
+        <div className="hidden items-center gap-8 md:flex">
+          {link('/#how', 'How it works')}
+          {link('/#safety', 'Safety')}
+          {link('/dashboard', 'Clinician console')}
         </div>
-        <span className="hidden items-center gap-1.5 text-[11px] text-zinc-500 md:flex">
-          <span className="size-1.5 rounded-full bg-teal-400" /> Non-diagnostic · Clinician decides
-        </span>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard" className={cx('hidden rounded-full px-4 py-2 text-[14px] font-medium transition sm:inline-flex', clear ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-mist')}>
+            Clinician sign-in
+          </Link>
+          <Link href="/#intake" className={cx('whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold transition', clear ? 'bg-white text-ink hover:bg-white/90' : 'bg-ink text-white hover:bg-ink/85')}>
+            Start assessment
+          </Link>
+        </div>
       </div>
     </nav>
   );
