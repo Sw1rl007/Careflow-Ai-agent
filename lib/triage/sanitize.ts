@@ -60,7 +60,12 @@ function splitListString(s: string, splitCommas: boolean): string[] {
   if (numbered.length > 1) return numbered;
   const lines = s.split(/\n+/).map(x => x.trim()).filter(Boolean);
   if (lines.length > 1) return lines;
-  if (splitCommas) return s.split(/[;,](?![^(]*\))/).map(x => x.trim()).filter(Boolean);
+  if (splitCommas) {
+    const parts = s.split(/[;,](?![^(]*\))/).map(x => x.trim()).filter(Boolean);
+    // Only treat as a list when it looks like one — never shred a prose sentence.
+    if (parts.length > 1 && parts.every(p => p.length <= 60 && !/^(or|and)\b/i.test(p))) return parts;
+    return [s.trim()];
+  }
   return s.split(/(?<=[?？।])\s+/).map(x => x.trim()).filter(Boolean);
 }
 
@@ -68,7 +73,7 @@ const strList = (v: unknown, maxItems = 8, splitCommas = false): string[] =>
   (typeof v === 'string' ? splitListString(v, splitCommas) : arr(v))
     .map(x => (typeof x === 'string' ? x : str((x as Record<string, unknown>)?.question ?? (x as Record<string, unknown>)?.text)))
     .map(s => s.trim())
-    .filter(Boolean)
+    .filter(s => s && !/^(none( identified| reported| noted)?|nil|n\/?a|not applicable|-+)\.?$/i.test(s))
     .slice(0, maxItems);
 const level = (v: unknown, fallback: 'high' | 'medium' | 'low'): 'high' | 'medium' | 'low' => {
   const s = str(v).toLowerCase();

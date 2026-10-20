@@ -110,7 +110,7 @@ const RULES: Rule[] = [
 
 // Vital-sign thresholds — mainly hit by OCR'd lab/vitals reports.
 const VITALS: { label: string; esi: number; re: RegExp; test: (n: number[]) => boolean }[] = [
-  { label: 'Low SpO₂ (< 92%)', esi: 2, re: /\b(?:spo2|sp\s?o2|o2\s*sat(?:uration)?|oxygen(?:\s+saturation)?)\s*[:=\-]?\s*(\d{2,3})\s*%?/i, test: ([v]) => v > 50 && v < 92 },
+  { label: 'Low SpO₂ (< 92%)', esi: 2, re: /(?:\b[s5]\s?[p0]\s?[o0]\s?2\b|\bo2\s*sat(?:uration)?|\boxygen(?:\s+saturation)?)\s*[:=\-]?\s*(\d{2,3})\s*%?/i, test: ([v]) => v > 50 && v < 92 },
   { label: 'Very high blood pressure (≥ 180 systolic)', esi: 2, re: /\b(?:bp|blood pressure)\s*[:=\-]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i, test: ([s, d]) => s >= 180 || d >= 120 },
   { label: 'Very low blood pressure (< 90 systolic)', esi: 2, re: /\b(?:bp|blood pressure)\s*[:=\-]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i, test: ([s]) => s < 90 && s > 40 },
   { label: 'Heart rate ≥ 130 bpm', esi: 2, re: /\b(?:hr|heart rate|pulse)\s*[:=\-]?\s*(\d{2,3})\s*(?:bpm|\/min)?/i, test: ([v]) => v >= 130 },
@@ -211,7 +211,7 @@ export function deterministicConflicts(sources: Source[], patient: { name: strin
 }
 
 // Non-diagnostic output guardrail: strip diagnosis / prescription language from model text.
-const LEAK_RE = /(\b(suggestive of|consistent with|indicative of|suspected|probable|likely|red flags? for|signs of)\s+(an?\s+)?(acute coronary syndrome|acs|myocardial infarction|mi|heart attack|appendicitis|dengue|malaria|typhoid|pneumonia|tuberculosis|covid|sepsis|meningitis|cholecystitis|pancreatitis|angina)\b|\byou (have|are suffering from)\b|\bdiagnos(is|ed) (of|with|as)\b|\bconfirmed (case of )?\w+itis\b|\bprescri(be|bed|ption)\b|\b\d+\s?(mg|ml|mcg)\b|\btake (a |an )?(paracetamol|ibuprofen|aspirin|antibiotic|crocin|dolo|azithromycin|amoxicillin)\b)/i;
+const LEAK_RE = /(\b(suggestive of|consistent with|indicative of|suspected|probable|likely|red flags? for|signs of)\s+(an?\s+)?(acute coronary syndrome|acs|myocardial infarction|mi|heart attack|appendicitis|dengue|malaria|typhoid|pneumonia|tuberculosis|covid|sepsis|meningitis|cholecystitis|pancreatitis|angina)\b|\byou (have|are suffering from)\b|\bdiagnos(is|ed) (of|with|as)\b|\bconfirmed (case of )?\w+itis\b|\bprescri(be|bed|ption)\b|\b(take|give|start|administer|recommend(ed)?|advise[d]?)\b[^.]{0,40}\b\d+\s?(mg|ml|mcg)\b|\btake (a |an )?(paracetamol|ibuprofen|aspirin|antibiotic|crocin|dolo|azithromycin|amoxicillin)\b)/i;
 
 export function scrubDiagnostic(text: string): { text: string; scrubbed: boolean } {
   if (!text) return { text: '', scrubbed: false };

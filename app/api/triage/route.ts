@@ -193,6 +193,13 @@ export async function POST(req: Request) {
     esi = esiRules;
   }
 
+  // Manipulated input must not be able to lower its own priority: hold at ESI 3 until a clinician reviews.
+  if (guard.flagged && esi > 3) {
+    extraConflicts.push({ kind: 'escalation', flag: `ESI held at 3 (AI proposed ${esi})`, detail: 'Input contained instructions aimed at the AI, so the model-proposed priority is not trusted until a clinician reviews the case.', source_ids: guard.conflicts.flatMap(c => c.source_ids ?? []) });
+    audit.push(auditEvent('system', 'esi_held_injection', `${esi} → 3`));
+    esi = 3;
+  }
+
   // 5. Non-diagnostic output guardrail.
   let scrubbedAny = false;
   const scrub = (t: string) => {
