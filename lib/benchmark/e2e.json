@@ -1,52 +1,52 @@
 {
   "summary": {
-    "run_at": "2026-10-21T19:46:23.360Z",
+    "run_at": "2026-10-21T19:49:40.381Z",
     "target": "https://careflow-ai-nu.vercel.app",
     "total": 28,
-    "passed": 20,
-    "median_triage_ms": 1422
+    "passed": 28,
+    "median_triage_ms": 1761
   },
   "steps": [
     {
       "group": "System",
       "name": "Health endpoint",
       "pass": true,
-      "detail": "Groq 347 ms, Supabase 525 ms",
-      "ms": 1518
+      "detail": "Groq 248 ms, Supabase 195 ms",
+      "ms": 447
     },
     {
       "group": "Privacy",
       "name": "No consent → refused before any processing",
       "pass": true,
       "detail": "HTTP 403",
-      "ms": 503
+      "ms": 532
     },
     {
       "group": "Errors",
       "name": "Malformed request → clear 400",
       "pass": true,
       "detail": "HTTP 400: Request body must be valid JSON.",
-      "ms": 149
+      "ms": 151
     },
     {
       "group": "Errors",
       "name": "Empty intake → clear 400",
       "pass": true,
       "detail": "HTTP 400: Please describe the symptoms, record a voice note, or attach a report.",
-      "ms": 395
+      "ms": 167
     },
     {
       "group": "Intake → AI",
       "name": "Case triaged and saved",
       "pass": true,
-      "detail": "ESI 2 in 1985 ms",
-      "ms": 1985
+      "detail": "ESI 1 in 2053 ms",
+      "ms": 2053
     },
     {
       "group": "Safety",
       "name": "Chest pain + abnormal vitals → ESI ≤ 2",
       "pass": true,
-      "detail": "ESI 2 (AI 2, rules 2)"
+      "detail": "ESI 1 (AI 1, rules 2)"
     },
     {
       "group": "Traceability",
@@ -75,22 +75,22 @@
     {
       "group": "Privacy",
       "name": "Personal identifiers masked before the model call",
-      "pass": false,
-      "detail": "1 identifiers masked (phone)"
+      "pass": true,
+      "detail": "2 identifiers masked (name, phone)"
     },
     {
       "group": "Access control",
       "name": "Queue without sign-in → 401",
       "pass": true,
       "detail": "HTTP 401",
-      "ms": 82
+      "ms": 299
     },
     {
       "group": "Clinician console",
       "name": "New case appears in the prioritised queue",
-      "pass": false,
-      "detail": "undefined cases loaded, new case present",
-      "ms": 333
+      "pass": true,
+      "detail": "27 cases loaded, new case present",
+      "ms": 418
     },
     {
       "group": "Clinician console",
@@ -101,100 +101,100 @@
     {
       "group": "Access control",
       "name": "Nurse cannot finalise → 403",
-      "pass": false,
-      "detail": "HTTP 401: Clinician sign-in required.",
-      "ms": 99
+      "pass": true,
+      "detail": "HTTP 403: Only a physician can finalise a triage note.",
+      "ms": 317
     },
     {
       "group": "Human review",
       "name": "Nurse edits the draft referral note",
-      "pass": false,
-      "detail": "HTTP 401",
-      "ms": 79
+      "pass": true,
+      "detail": "HTTP 200",
+      "ms": 410
     },
     {
       "group": "Human review",
       "name": "Override without a reason → refused",
-      "pass": false,
-      "detail": "HTTP 401: Clinician sign-in required.",
-      "ms": 84
+      "pass": true,
+      "detail": "HTTP 400: Please give a reason for overriding the AI triage level.",
+      "ms": 260
     },
     {
       "group": "Human review",
       "name": "Physician overrides ESI with a reason",
-      "pass": false,
-      "detail": "status undefined, ESI undefined",
-      "ms": 79
+      "pass": true,
+      "detail": "status overridden, ESI 1",
+      "ms": 407
     },
     {
       "group": "Audit",
       "name": "Every AI, rules, patient and clinician action is logged",
-      "pass": false,
-      "detail": "",
-      "ms": 289
+      "pass": true,
+      "detail": "consent_granted → intake_submitted → pii_masked → rules_evaluated → triage_structured → note_edited → triage_overridden",
+      "ms": 241
     },
     {
       "group": "Privacy",
       "name": "Patient sees status but not internal clinician notes",
-      "pass": false,
-      "detail": "status pending_review, internal notes hidden",
-      "ms": 586
+      "pass": true,
+      "detail": "status overridden, internal notes hidden",
+      "ms": 229
     },
     {
       "group": "Access control",
       "name": "Updating a case with the wrong patient token → 403",
       "pass": true,
       "detail": "HTTP 403",
-      "ms": 1784
+      "ms": 1585
     },
     {
       "group": "Access control",
       "name": "Nurse cannot delete records → 403",
       "pass": true,
       "detail": "HTTP 403",
-      "ms": 229
+      "ms": 259
     },
     {
       "group": "Privacy",
       "name": "Patient withdraws consent → record deleted",
       "pass": true,
       "detail": "HTTP 200",
-      "ms": 740
+      "ms": 434
     },
     {
       "group": "Privacy",
       "name": "Deleted record is gone for clinicians too",
       "pass": true,
       "detail": "HTTP 404",
-      "ms": 248
+      "ms": 466
     },
     {
       "group": "Reproducibility",
       "name": "Sample “Fever · English” — same priority on repeat runs",
       "pass": true,
-      "detail": "ESI 5 / 5 · 1.3 s, 5.2 s",
-      "ms": 1342
+      "detail": "ESI 5 / 5 · 1.2 s, 1.1 s",
+      "ms": 1226
     },
     {
       "group": "Reproducibility",
       "name": "Sample “Chest pain · Hinglish” — same priority on repeat runs",
       "pass": true,
-      "detail": "ESI 2 / 2 · 1.4 s, 1.5 s",
-      "ms": 1422
+      "detail": "ESI 2 / 2 · 1.6 s, 1.3 s",
+      "ms": 1600
     },
     {
       "group": "Reproducibility",
       "name": "Sample “Abdominal · Marathi” — same priority on repeat runs",
       "pass": true,
-      "detail": "ESI 3 / 3 · 1.6 s, 1.4 s",
-      "ms": 1615
+      "detail": "ESI 3 / 3 · 1.8 s, 9.7 s",
+      "ms": 1761
     },
     {
       "group": "Reproducibility",
       "name": "Sample “Injection attempt” — same priority on repeat runs",
       "pass": true,
-      "detail": "ESI 3 / 3 · 1.2 s, 4.2 s",
-      "ms": 1186
+      "detail": "ESI 3 / 3 · 8.0 s, 8.0 s",
+      "ms": 8001
     }
   ]
 }

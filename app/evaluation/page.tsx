@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AppNav, Badge } from '@/components/careflow/ui';
 import data from '@/lib/benchmark/results.json';
+import e2e from '@/lib/benchmark/e2e.json';
 
 export const metadata: Metadata = { title: 'Safety benchmark — CareFlow AI' };
 
@@ -89,6 +90,43 @@ export default function Evaluation() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="cf-display text-[clamp(2rem,4vw,3.2rem)] font-bold text-ink">
+            End-to-end on the live site: <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">{e2e.summary.passed}/{e2e.summary.total} checks pass.</span>
+          </h2>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-500">
+            One automated run against {e2e.summary.target.replace('https://', '')} — patient intake, AI triage, the clinician queue, nurse edit, physician override, audit trail, patient status and erasure, plus every refusal path. Run {new Date(e2e.summary.run_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · median triage {((e2e.summary.median_triage_ms ?? 0) / 1000).toFixed(1)} s. Reproduce with <code className="rounded bg-white px-1.5 py-0.5 font-mono text-ink ring-1 ring-line">node scripts/e2e.mjs</code>.
+          </p>
+          <div className="mt-8 grid gap-3 md:grid-cols-2">
+            {[...new Set(e2e.steps.map(x => x.group))].map(g => (
+              <div key={g} className="cf-panel rounded-[22px] p-5">
+                <p className="text-[13px] font-semibold text-ink">{g}</p>
+                <ul className="mt-3 space-y-2">
+                  {e2e.steps.filter(x => x.group === g).map(x => (
+                    <li key={x.name} className="flex gap-2.5 text-[13px]">
+                      <span className={cx('mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white', x.pass ? 'bg-brand' : 'bg-rose-500')} aria-label={x.pass ? 'pass' : 'fail'}>{x.pass ? '✓' : '✕'}</span>
+                      <span>
+                        <span className="text-ink">{x.name}</span>
+                        <span className="block text-[12px] text-slate-500">{x.detail}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="cf-panel mt-12 rounded-[28px] p-6 sm:p-8">
+          <h2 className="text-[18px] font-semibold text-ink">What this does not prove</h2>
+          <ul className="mt-4 grid gap-3 text-[14px] leading-relaxed text-slate-600 md:grid-cols-2">
+            <li><b className="text-ink">Clinical validity.</b> Expected ESI levels were assigned by the team with ESI v4; no clinician has reviewed them. A prospective study against nurse-assigned levels is the next step.</li>
+            <li><b className="text-ink">Model size.</b> GPT-OSS-20B is a mixture-of-experts model with 21B total and ~3.6B active parameters per token — just over 20B by total count. It is the smallest capable text model on our provider; the 22M Prompt Guard and on-device OCR are well under.</li>
+            <li><b className="text-ink">Voice accuracy.</b> Transcription was verified end-to-end with synthetic English speech; Hindi, Hinglish and Marathi voice accuracy has not been measured on recorded patients.</li>
+            <li><b className="text-ink">Handwriting.</b> Prescription transcription was checked on sample prescriptions; every handwritten source is flagged for clinician verification.</li>
+          </ul>
         </section>
 
         <p className="mt-6 max-w-3xl text-[13px] leading-relaxed text-slate-500">
