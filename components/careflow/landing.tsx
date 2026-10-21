@@ -4,6 +4,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { cx, Icon, ICONS, Logo } from './ui';
+import AnimatedContent from '@/components/reactbits/AnimatedContent';
+import BlurText from '@/components/reactbits/BlurText';
+import CountUp from '@/components/reactbits/CountUp';
+import Magnet from '@/components/reactbits/Magnet';
+import ShinyText from '@/components/reactbits/ShinyText';
+import SpotlightCard from '@/components/reactbits/SpotlightCard';
 
 // Unsplash photography (free to use under the Unsplash License).
 const img = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -69,22 +75,27 @@ export function Hero() {
 
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1320px] px-5 pb-14 sm:px-8">
           <Ecg className="mb-2 h-10 w-full max-w-[720px] opacity-70" />
-          <h1 className="cf-display cf-rise text-[clamp(3.2rem,9.5vw,8.6rem)] font-bold text-ink">
-            Triage that <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">listens.</span>
-          </h1>
-          <div className="cf-rise mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" style={{ animationDelay: '120ms' }}>
+          <div role="heading" aria-level={1} className="cf-display flex flex-wrap items-baseline gap-x-[0.24em] text-[clamp(3.2rem,9.5vw,8.6rem)] font-bold text-ink">
+            <BlurText text="Triage that" animateBy="words" direction="bottom" trigger="load" delay={110} stepDuration={0.45} blur={14} distance={40} className="!m-0" />
+            <BlurText text="listens." animateBy="letters" direction="bottom" trigger="load" delay={55} stepDuration={0.4} blur={12} distance={30} className="!m-0 font-serif font-normal italic tracking-[-0.02em] text-brand" />
+          </div>
+          <AnimatedContent trigger="mount" delay={0.55} distance={24} blur={8} duration={0.9} className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <p className="max-w-xl text-[17px] leading-relaxed text-slate-600">
               CareFlow turns a patient&apos;s own words — typed, spoken in Hindi, Marathi or Hinglish, or photographed from a report — into a structured, source-linked case, and puts the most urgent patient in front of a clinician first.
             </p>
             <div className="flex shrink-0 gap-2.5">
-              <Link href="#intake" className="whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[14px] font-semibold text-white transition hover:bg-ink/85 sm:px-6 sm:py-3.5 sm:text-[15px]">
-                Start an assessment
-              </Link>
-              <Link href="#how" className="whitespace-nowrap rounded-full border border-slate-300 bg-white/70 px-5 py-3 text-[14px] font-semibold text-ink backdrop-blur transition hover:bg-white sm:px-6 sm:py-3.5 sm:text-[15px]">
-                How it works
-              </Link>
+              <Magnet padding={60} magnetStrength={3} maxOffset={14}>
+                <Link href="#intake" className="block whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-ink/85 sm:px-6 sm:py-3.5 sm:text-[15px]">
+                  Start an assessment
+                </Link>
+              </Magnet>
+              <Magnet padding={60} magnetStrength={3} maxOffset={14}>
+                <Link href="#how" className="block whitespace-nowrap rounded-full border border-slate-300 bg-white/70 px-5 py-3 text-[14px] font-semibold text-ink backdrop-blur transition-colors hover:bg-white sm:px-6 sm:py-3.5 sm:text-[15px]">
+                  How it works
+                </Link>
+              </Magnet>
             </div>
-          </div>
+          </AnimatedContent>
         </div>
       </div>
     </section>
@@ -93,18 +104,21 @@ export function Hero() {
 
 export function FactRow() {
   const facts = [
-    ['8', 'languages, including code-mixed Hinglish'],
-    ['1–3 s', 'measured from intake to structured case'],
-    ['22M', 'parameter classifier screens every input'],
-    ['0', 'diagnoses — by design, a clinician decides'],
+    { from: 0, to: 8, prefix: '', suffix: '', label: 'languages, including code-mixed Hinglish' },
+    { from: 1, to: 3, prefix: '1–', suffix: ' s', label: 'measured from intake to structured case' },
+    { from: 0, to: 22, prefix: '', suffix: 'M', label: 'parameter classifier screens every input' },
+    { from: 0, to: 9, prefix: '', suffix: '', label: 'diagnoses — by design, a clinician decides', down: true },
   ];
   return (
-    <section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-14 sm:px-8 lg:grid-cols-4">
-      {facts.map(([n, l]) => (
-        <div key={l} className="border-t border-ink/15 pt-5">
-          <p className="cf-display text-5xl font-bold text-ink sm:text-6xl">{n}</p>
-          <p className="mt-2 max-w-[220px] text-[15px] leading-snug text-slate-500">{l}</p>
-        </div>
+    <section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-16 sm:px-8 lg:grid-cols-4">
+      {facts.map((f, i) => (
+        <AnimatedContent key={f.label} distance={30} blur={6} duration={0.9} delay={i * 0.08} className="border-t border-ink/15 pt-5">
+          <p className="cf-display text-5xl font-bold tabular-nums text-ink sm:text-6xl">
+            {/* "0 diagnoses" counts down from 9 to 0 */}
+            <CountUp from={f.from} to={f.to} direction={f.down ? 'down' : 'up'} prefix={f.prefix} suffix={f.suffix} duration={1.6} trigger="view" />
+          </p>
+          <p className="mt-2 max-w-[220px] text-[15px] leading-snug text-slate-500">{f.label}</p>
+        </AnimatedContent>
       ))}
     </section>
   );
@@ -139,7 +153,7 @@ export function Story() {
   const s = STORY[i];
   return (
     <section className="px-3 sm:px-5">
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[40px] bg-[#0b3b3c] text-white">
+      <AnimatedContent distance={80} scale={0.94} duration={1.1} ease="power3.out" threshold={0.15} className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[40px] bg-[#0b3b3c] text-white">
         <Ecg className="pointer-events-none absolute inset-x-0 bottom-8 h-24 w-full opacity-20" stroke="#9fe3d1" />
         <div className="relative grid gap-10 p-6 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
           <div className="flex flex-col">
@@ -165,7 +179,7 @@ export function Story() {
             ))}
           </div>
         </div>
-      </div>
+      </AnimatedContent>
     </section>
   );
 }
@@ -181,21 +195,23 @@ export function HowItWorks() {
   return (
     <section id="how" className="mx-auto max-w-[1320px] scroll-mt-20 px-5 py-24 sm:px-8">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <h2 className="cf-display max-w-3xl text-[clamp(2.6rem,5.5vw,4.8rem)] font-bold text-ink">
-          From first words to a <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">clinician&apos;s sign-off.</span>
-        </h2>
+        <AnimatedContent distance={40} blur={8} duration={1}>
+          <h2 className="cf-display max-w-3xl text-[clamp(2.6rem,5.5vw,4.8rem)] font-bold text-ink">
+            From first words to a <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">clinician&apos;s sign-off.</span>
+          </h2>
+        </AnimatedContent>
         <p className="max-w-sm text-[16px] leading-relaxed text-slate-500">Four steps, about two seconds of compute, and a human at the end of every one of them.</p>
       </div>
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(s => (
-          <article key={s.n} className="group">
+        {STEPS.map((s, i) => (
+          <AnimatedContent key={s.n} distance={60} blur={6} duration={1} delay={i * 0.12} className="group">
             <div className="overflow-hidden rounded-[28px]">
               <Photo id={s.photo} w={800} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />
             </div>
             <p className="mt-5 font-mono text-[13px] text-brand">{s.n}</p>
             <h3 className="mt-1 text-[21px] font-semibold tracking-tight text-ink">{s.t}</h3>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-500">{s.d}</p>
-          </article>
+          </AnimatedContent>
         ))}
       </div>
     </section>
@@ -216,23 +232,27 @@ export function SafetySection() {
     <section id="safety" className="scroll-mt-20 bg-mist py-24">
       <div className="mx-auto grid max-w-[1320px] gap-14 px-5 sm:px-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <p className="text-[14px] font-semibold text-brand">Safety, by design</p>
-          <h2 className="cf-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] font-bold text-ink">
-            The AI structures. The rules protect. <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">The clinician decides.</span>
-          </h2>
+          <ShinyText text="Safety, by design" color="#0b4f4a" shineColor="#7fd6c0" speed={3} className="text-[14px] font-semibold" />
+          <AnimatedContent distance={40} blur={8} duration={1}>
+            <h2 className="cf-display mt-4 text-[clamp(2.6rem,5vw,4.4rem)] font-bold text-ink">
+              The AI structures. The rules protect. <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">The clinician decides.</span>
+            </h2>
+          </AnimatedContent>
           <div className="relative mt-10 overflow-hidden rounded-[32px]">
             <Photo id={PHOTOS.stethBlue} w={1200} alt="A stethoscope on a pale blue background" className="aspect-[16/10] w-full" />
           </div>
         </div>
-        <ul className="grid content-start gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:mt-24">
-          {GUARDS.map(([d, t, b]) => (
-            <li key={t} className="bg-white p-6">
+        <ul className="grid content-start gap-3 sm:grid-cols-2 lg:mt-24">
+          {GUARDS.map(([d, t, b], i) => (
+            <AnimatedContent key={t} distance={30} duration={0.8} delay={(i % 2) * 0.08 + Math.floor(i / 2) * 0.06}>
+            <SpotlightCard theme="light" spotlightColor="rgba(11, 79, 74, 0.16)" spotlightSize={320} className="h-full !rounded-[24px] !p-6">
               <span className="flex size-10 items-center justify-center rounded-full bg-mint text-brand">
                 <Icon d={d} className="size-[18px]" />
               </span>
               <p className="mt-4 text-[16px] font-semibold tracking-tight text-ink">{t}</p>
               <p className="mt-1.5 text-[14px] leading-relaxed text-slate-500">{b}</p>
-            </li>
+            </SpotlightCard>
+            </AnimatedContent>
           ))}
         </ul>
       </div>

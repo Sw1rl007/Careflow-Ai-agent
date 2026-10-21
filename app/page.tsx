@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AppNav, Badge, Bar, ConfidenceBadge, EsiMeter, Icon, ICONS, Panel, Pipeline, Skeleton, SourceChip, Waveform, cx, esiTone, useCountUp } from '@/components/careflow/ui';
+import ShinyText from '@/components/reactbits/ShinyText';
 import { TelemetryBar, type LastRun } from '@/components/careflow/telemetry';
 import { Footer, FactRow, Hero, HowItWorks, SafetySection, Story } from '@/components/careflow/landing';
 import { ApiError, compressImage, fetchJson, runOcr, speak, useRecorder, useStored } from '@/components/careflow/client';
@@ -196,7 +197,7 @@ export default function IntakePage() {
         <div className="mx-auto max-w-[1320px] px-4 sm:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <p className="text-[14px] font-semibold text-brand">Patient assessment</p>
+            <ShinyText text="Patient assessment" color="#0b4f4a" shineColor="#7fd6c0" speed={3} className="text-[14px] font-semibold" />
             <h2 className="cf-display mt-3 text-[clamp(2.4rem,5vw,4.2rem)] font-bold text-ink">
               Tell us what&apos;s wrong — <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">in your own words.</span>
             </h2>

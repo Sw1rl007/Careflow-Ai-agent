@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppNav, Badge, Bar, ConfidenceBadge, EsiMeter, EsiPill, Icon, ICONS, Panel, Skeleton, SourceChip, cx, esiTone } from '@/components/careflow/ui';
 import { TelemetryBar } from '@/components/careflow/telemetry';
+import ShinyText from '@/components/reactbits/ShinyText';
 import { ApiError, fetchJson, timeAgo, useStored } from '@/components/careflow/client';
 import { ESI_LABELS, type Conflict, type ExtractedSummary, type Source, type TriageCase } from '@/lib/triage/types';
 
@@ -174,7 +175,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 pb-14 pt-10 sm:px-8">
       <div className="mb-8">
-        <p className="text-[14px] font-semibold text-brand">Clinician console</p>
+        <ShinyText text="Clinician console" color="#0b4f4a" shineColor="#7fd6c0" speed={3} className="text-[14px] font-semibold" />
         <h1 className="cf-display mt-2 text-[clamp(2.2rem,4.5vw,3.6rem)] font-bold text-ink">
           Review queue — <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">most urgent first.</span>
         </h1>
@@ -225,7 +226,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
               <span>{lastSync ? `synced ${lastSync.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : ''}</span>
             </p>
           </div>
-          <ul className="flex-1 overflow-y-auto p-1.5">
+          <ul data-lenis-prevent className="flex-1 overflow-y-auto p-1.5">
             {!cases &&
               [0, 1, 2, 3, 4].map(i => (
                 <li key={i} className="p-2">
@@ -534,7 +535,7 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
             {s.audit.length === 0 ? (
               <p className="text-sm text-slate-500">No audit events (legacy record).</p>
             ) : (
-              <ol className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              <ol data-lenis-prevent className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {[...s.audit].reverse().map((a, i) => (
                   <li key={i} className="flex gap-2.5 text-xs">
                     <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-slate-300" />
