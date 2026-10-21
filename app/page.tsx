@@ -116,7 +116,9 @@ export default function IntakePage() {
     }
   }
 
-  const reportHasText = !!report && report.status === 'done' && report.text.replace(/\s/g, '').length >= 25;
+  // Tesseract often reads junk off ordinary photos — only treat an upload as a text report when OCR is confident;
+  // otherwise the image goes to the vision model instead.
+  const reportHasText = !!report && report.status === 'done' && report.confidence >= 0.6 && report.text.replace(/\s/g, '').length >= 25;
 
   function baseSources() {
     const s: { type: string; label: string; text: string; confidence?: number; language?: string }[] = clips.map((c, i) => ({ type: 'voice', label: `Voice note ${i + 1}`, text: c.text, confidence: c.confidence, language: form.language }));
