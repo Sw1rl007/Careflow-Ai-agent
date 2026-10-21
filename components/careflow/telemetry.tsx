@@ -38,7 +38,8 @@ export function TelemetryBar({ lastRun, className }: { lastRun?: LastRun | null;
     let alive = true;
     const poll = async () => {
       try {
-        const r = await fetch('/api/health', { cache: 'no-store' });
+        const r = await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error(String(r.status));
         const j = (await r.json()) as Health;
         if (alive) {
           setH(j);
@@ -62,7 +63,7 @@ export function TelemetryBar({ lastRun, className }: { lastRun?: LastRun | null;
 
   const items = (
     <>
-      <Metric label="SLM Router" value={!h ? 'connecting…' : routerOk ? 'Active' : 'Degraded'} state={!h ? 'idle' : routerOk ? 'ok' : 'warn'} />
+      <Metric label="SLM Router" value={failed ? 'Offline' : !h ? 'connecting…' : routerOk ? 'Active' : 'Degraded'} state={failed ? 'down' : !h ? 'idle' : routerOk ? 'ok' : 'warn'} />
       <Metric label="GPT-OSS-20B" value={m('text') ? 'Ready' : m('text') === false ? 'Offline' : '—'} state={st(m('text'))} />
       <Metric label="Whisper-v3" value={m('whisper') ? 'Ready' : m('whisper') === false ? 'Offline' : '—'} state={st(m('whisper'))} />
       <Metric label="Prompt Guard 22M" value={m('guard') ? 'Armed' : m('guard') === false ? 'Offline' : '—'} state={st(m('guard'))} />

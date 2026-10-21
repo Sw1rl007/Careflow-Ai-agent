@@ -213,7 +213,7 @@ export function HowItWorks() {
         {STEPS.map((s, i) => (
           <AnimatedContent key={s.n} distance={60} blur={6} duration={1} delay={i * 0.12} className="group">
             <div className="overflow-hidden rounded-[28px]">
-              <Photo id={s.photo} w={600} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />
+              {s.n === '02' ? <SafetyShot /> : s.n === '03' ? <StructureShot /> : <Photo id={s.photo} w={600} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />}
             </div>
             <p className="mt-5 font-mono text-[13px] text-brand">{s.n}</p>
             <h3 className="mt-1 text-[21px] font-semibold tracking-tight text-ink">{s.t}</h3>
@@ -342,6 +342,51 @@ function ProductShot() {
         </div>
       </div>
       <p className="relative mt-4 text-[12px] text-white/60">The clinician view, rendered with CareFlow&apos;s own components — example data, not a real patient.</p>
+    </div>
+  );
+}
+
+/* Step 2 — the safety layer, as the pipeline reports it (example values). */
+function SafetyShot() {
+  const row = (label: string, value: string, tone: 'emerald' | 'rose' | 'amber') => (
+    <div className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2.5 text-[12px] shadow-[0_1px_2px_rgba(14,26,36,0.06)]">
+      <span className="text-slate-600">{label}</span>
+      <Badge tone={tone}>{value}</Badge>
+    </div>
+  );
+  return (
+    <div className="flex aspect-[4/5] w-full flex-col justify-center gap-2.5 bg-[#e9f2ef] p-5 transition duration-700 group-hover:scale-[1.02]">
+      <p className="font-mono text-[11px] text-brand">pipeline · safety layer</p>
+      {row('Prompt Guard 2 (22M)', 'injection 0.1%', 'emerald')}
+      {row('Personal data masked', '3 identifiers', 'emerald')}
+      {row('Rule: chest pain (S1)', 'floor ESI 2', 'rose')}
+      {row('Rule: SpO₂ 91% (R1)', 'floor ESI 2', 'rose')}
+      {row('Report name vs patient', 'mismatch', 'amber')}
+    </div>
+  );
+}
+
+/* Step 3 — the structured case the SLM returns (example values). */
+function StructureShot() {
+  return (
+    <div className="flex aspect-[4/5] w-full flex-col justify-center gap-3 bg-[#0b3b3c] p-5 text-white transition duration-700 group-hover:scale-[1.02]">
+      <p className="font-mono text-[11px] text-[#9fe3d1]">GPT-OSS-20B · 0.9 s</p>
+      <div className="rounded-xl bg-white/10 p-3">
+        <p className="text-[11px] text-white/60">Chief complaint</p>
+        <p className="text-[13px] font-medium">Left chest pain with sweating, 40 min</p>
+      </div>
+      <div className="rounded-xl bg-white/10 p-3">
+        <p className="text-[11px] text-white/60">Timeline</p>
+        <p className="text-[12px]">40 min ago · onset of chest pain <SourceChip id="S1" /></p>
+      </div>
+      <div className="rounded-xl bg-white/10 p-3">
+        <p className="text-[11px] text-white/60">Follow-up (Hinglish)</p>
+        <p className="text-[12px]">Kya dard baayein haath tak ja raha hai?</p>
+      </div>
+      <div className="flex items-center justify-between rounded-xl bg-white p-3 text-ink">
+        <span className="text-[12px] font-medium">Proposed priority</span>
+        <span className="rounded-lg bg-rose-50 px-2 py-0.5 font-mono text-[13px] font-bold text-rose-700 ring-1 ring-rose-200">ESI 2</span>
+      </div>
     </div>
   );
 }
