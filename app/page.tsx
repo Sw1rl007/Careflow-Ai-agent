@@ -54,6 +54,7 @@ export default function IntakePage() {
   const [handwritten, setHandwritten] = useState(false);
   const [showFollowUps, setShowFollowUps] = useState(false);
   const [spotlight, setSpotlight] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
 
   // Follow-up dialog accessibility: focus the first answer and close on Escape.
   useEffect(() => {
@@ -130,7 +131,11 @@ export default function IntakePage() {
   async function dictate() {
     if (rec.state === 'recording') return rec.stop();
     const t = await rec.start('intake');
-    if (t) setClips(c => [...c, { id: ++clipSeq.current, text: t.text, confidence: t.confidence, warnings: t.warnings }]);
+    if (t) {
+      setClips(c => [...c, { id: ++clipSeq.current, text: t.text, confidence: t.confidence, warnings: t.warnings }]);
+      setVoiceNote(`✓ Voice note transcribed (${Math.round(t.confidence * 100)}% confidence) — review or edit it below.`);
+      setTimeout(() => setVoiceNote(null), 6000);
+    }
   }
 
   async function handleFile(file: File) {
@@ -402,7 +407,8 @@ export default function IntakePage() {
                     )}
                   </div>
                 </div>
-                {rec.error && <p className="mt-2 text-xs text-rose-600">{rec.error}</p>}
+                {rec.error && <p role="alert" className="mt-2 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700">{rec.error}</p>}
+                {voiceNote && !rec.error && <p role="status" className="cf-rise mt-2 rounded-lg bg-mint px-2.5 py-1.5 text-xs font-medium text-brand">{voiceNote}</p>}
                 {clips.length > 0 && (
                   <ul className="mt-3 space-y-2">
                     {clips.map((cl, i) => (
