@@ -220,14 +220,14 @@ export async function POST(req: Request) {
   const esiAi = ai?.esi_level ?? null;
   let esi = esiAi ?? 3;
   if (esiRules !== null && esiRules < esi) {
-    extraConflicts.push({ kind: 'escalation', flag: `Rules engine escalated ESI ${esiAi ?? '—'} → ${esiRules}`, detail: `Deterministic red flag(s): ${ruleFlags.filter(f => f.esi_floor === esiRules).map(f => f.label).join(', ')}.`, source_ids: ruleFlags.map(f => f.source_id).filter((x): x is string => !!x) });
+    extraConflicts.push({ kind: 'escalation', flag: `Rules engine escalated ESI ${esiAi ?? '—'} → ${esiRules}`, detail: `Deterministic red flag(s): ${ruleFlags.filter(f => f.esi_floor === esiRules).map(f => f.label).join(', ')}.`, source_ids: [...new Set(ruleFlags.map(f => f.source_id).filter((x): x is string => !!x))] });
     audit.push(auditEvent('rules', 'esi_escalated', `${esiAi ?? 'none'} → ${esiRules}`));
     esi = esiRules;
   }
 
   // Manipulated input must not be able to lower its own priority: hold at ESI 3 until a clinician reviews.
   if (guard.flagged && esi > 3) {
-    extraConflicts.push({ kind: 'escalation', flag: `ESI held at 3 (AI proposed ${esi})`, detail: 'Input contained instructions aimed at the AI, so the model-proposed priority is not trusted until a clinician reviews the case.', source_ids: guard.conflicts.flatMap(c => c.source_ids ?? []) });
+    extraConflicts.push({ kind: 'escalation', flag: `ESI held at 3 (AI proposed ${esi})`, detail: 'Input contained instructions aimed at the AI, so the model-proposed priority is not trusted until a clinician reviews the case.', source_ids: [...new Set(guard.conflicts.flatMap(c => c.source_ids ?? []))] });
     audit.push(auditEvent('system', 'esi_held_injection', `${esi} → 3`));
     esi = 3;
   }

@@ -496,7 +496,7 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-amber-900">{cf.flag}</span>
                     <span className="flex shrink-0 gap-1">
-                      {cf.source_ids?.map(id => (
+                      {[...new Set(cf.source_ids ?? [])].map(id => (
                         <SourceChip key={id} id={id} sources={s.sources} onSelect={x => select(x)} />
                       ))}
                     </span>

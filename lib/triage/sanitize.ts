@@ -132,7 +132,7 @@ export function sanitizeModelTriage(input: unknown, validSourceIds: string[]): M
           kind: 'conflict' as const,
           flag: str(r.flag, 140),
           detail: str(r.detail, 400) || undefined,
-          source_ids: arr(r.source_ids).map(sid).filter((x): x is string => !!x),
+          source_ids: [...new Set(arr(r.source_ids).map(sid).filter((x): x is string => !!x))],
         };
       })
       .filter(c => c.flag)

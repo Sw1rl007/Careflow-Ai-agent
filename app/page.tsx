@@ -732,7 +732,7 @@ function ConflictRow({ cf }: { cf: Conflict }) {
         <p className="text-sm font-medium text-ink">{cf.flag}</p>
         <span className="flex shrink-0 items-center gap-1">
           <Badge tone={tone[cf.kind] ?? 'zinc'}>{label[cf.kind] ?? cf.kind}</Badge>
-          {cf.source_ids?.slice(0, 3).map(id => (
+          {[...new Set(cf.source_ids ?? [])].slice(0, 3).map(id => (
             <SourceChip key={id} id={id} />
           ))}
         </span>
