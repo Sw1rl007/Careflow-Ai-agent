@@ -100,6 +100,7 @@ const PRESETS = [
 for (const [label, language, symptoms] of PRESETS) {
   const runs = [];
   for (let k = 0; k < 2; k++) {
+    await new Promise(r => setTimeout(r, 6000)); // stay under the provider tokens-per-minute limit
     const x = await call('POST', '/api/triage', { body: { patient_consent: true, patient_name: 'E2E Sample', age: 40, gender: 'Female', language, symptoms_raw: symptoms } });
     runs.push({ esi: x.j.case?.esi_level, ms: x.ms });
     if (x.j.withdraw_token) await call('DELETE', `/api/cases/${x.j.case.id}`, { headers: { 'x-withdraw-token': x.j.withdraw_token } });

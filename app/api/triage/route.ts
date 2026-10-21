@@ -107,7 +107,7 @@ async function runModel(sys: string, user: string): Promise<{ parsed: ModelTriag
             { role: 'user', content: attempt === 1 ? user : `${user}\n\nYour previous reply was not valid JSON. Reply with the JSON object only.` },
           ],
         },
-        { timeout: 25_000 },
+        { timeout: 25_000, maxRetries: 3 }, // SDK honours Groq retry-after on 429 (free tier ~8k tokens/min)
       );
       const json = extractJson(r.choices[0]?.message?.content);
       if (json && typeof json === 'object') return { parsed: json as ModelTriage, ms: Date.now() - t0, attempts: attempt };
