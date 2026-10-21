@@ -2,8 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- remote editorial photography, sized by CSS */
 import Link from 'next/link';
-import { useState } from 'react';
-import { cx, Icon, ICONS, Logo } from './ui';
+import { useState, useSyncExternalStore } from 'react';
+import { Badge, cx, Icon, ICONS, Logo, PriorityChain, SourceChip } from './ui';
 import AnimatedContent from '@/components/reactbits/AnimatedContent';
 import BlurText from '@/components/reactbits/BlurText';
 import CountUp from '@/components/reactbits/CountUp';
@@ -85,7 +85,7 @@ export function Hero() {
             </p>
             <div className="flex shrink-0 gap-2.5">
               <Magnet padding={60} magnetStrength={3} maxOffset={14}>
-                <Link href="#intake" className="block whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-ink/85 sm:px-6 sm:py-3.5 sm:text-[15px]">
+                <Link href="#intake-form" className="block whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-ink/85 sm:px-6 sm:py-3.5 sm:text-[15px]">
                   Start an assessment
                 </Link>
               </Magnet>
@@ -102,20 +102,27 @@ export function Hero() {
   );
 }
 
+const noop = () => () => {};
+// Server HTML (and any no-JS reader, crawler or link preview) gets the real figure; the count-up only runs in the browser.
+function Counter({ from, to, prefix, suffix, still }: { from: number; to: number; prefix: string; suffix: string; still?: boolean }) {
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  if (!mounted || still) return <>{prefix}{to}{suffix}</>;
+  return <CountUp from={from} to={to} prefix={prefix} suffix={suffix} duration={1.6} trigger="view" />;
+}
+
 export function FactRow() {
   const facts = [
     { from: 0, to: 8, prefix: '', suffix: '', label: 'languages, including code-mixed Hinglish' },
     { from: 1, to: 3, prefix: '1–', suffix: ' s', label: 'measured from intake to structured case' },
     { from: 0, to: 22, prefix: '', suffix: 'M', label: 'parameter classifier screens every input' },
-    { from: 0, to: 9, prefix: '', suffix: '', label: 'diagnoses — by design, a clinician decides', down: true },
+    { from: 0, to: 0, prefix: '', suffix: '', label: 'diagnoses — by design, a clinician decides', static: true },
   ];
   return (
     <section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-16 sm:px-8 lg:grid-cols-4">
       {facts.map((f, i) => (
         <AnimatedContent key={f.label} distance={30} blur={6} duration={0.9} delay={i * 0.08} className="border-t border-ink/15 pt-5">
           <p className="cf-display text-5xl font-bold tabular-nums text-ink sm:text-6xl">
-            {/* "0 diagnoses" counts down from 9 to 0 */}
-            <CountUp from={f.from} to={f.to} direction={f.down ? 'down' : 'up'} prefix={f.prefix} suffix={f.suffix} duration={1.6} trigger="view" />
+            <Counter from={f.from} to={f.to} prefix={f.prefix} suffix={f.suffix} still={!!f.static} />
           </p>
           <p className="mt-2 max-w-[220px] text-[15px] leading-snug text-slate-500">{f.label}</p>
         </AnimatedContent>
@@ -238,9 +245,9 @@ export function SafetySection() {
               The AI structures. The rules protect. <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">The clinician decides.</span>
             </h2>
           </AnimatedContent>
-          <div className="relative mt-10 overflow-hidden rounded-[32px]">
-            <Photo id={PHOTOS.stethBlue} w={960} alt="A stethoscope on a pale blue background" className="aspect-[16/10] w-full" />
-          </div>
+          <AnimatedContent distance={40} duration={1} className="mt-10">
+            <ProductShot />
+          </AnimatedContent>
         </div>
         <ul className="grid content-start gap-3 sm:grid-cols-2 lg:mt-24">
           {GUARDS.map(([d, t, b], i) => (
@@ -292,5 +299,49 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/* A real-component product shot of a case, as the clinician console renders it (example data, not a patient). */
+const SHOT_SOURCES = [
+  { id: 'S1', type: 'text' as const, label: 'Patient message', text: '' },
+  { id: 'R1', type: 'report' as const, label: 'Handwritten prescription (vision transcription)', text: '', confidence: 0.72 },
+];
+function ProductShot() {
+  return (
+    <div className="relative overflow-hidden rounded-[32px] bg-[#0b3b3c] p-5 sm:p-7">
+      <Ecg className="pointer-events-none absolute inset-x-0 top-6 h-16 w-full opacity-20" stroke="#9fe3d1" />
+      <div className="relative rounded-[22px] bg-white p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="cf-ring-urgent flex size-9 items-center justify-center rounded-xl bg-rose-50 font-mono text-sm font-bold text-rose-700 ring-1 ring-rose-200">2</span>
+            <div>
+              <p className="text-[15px] font-semibold text-ink">Example case · 54 M · Hinglish</p>
+              <p className="text-[12px] text-slate-500">Chest pain with sweating · arrived 4m ago</p>
+            </div>
+          </div>
+          <Badge tone="rose">due in 6m</Badge>
+        </div>
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-rose-50 px-3 py-2 text-[13px] text-rose-900 ring-1 ring-rose-200">
+            <span>Chest pain / pressure</span>
+            <span className="flex items-center gap-1"><Badge tone="rose">Rule · ESI≤2</Badge><SourceChip id="S1" sources={SHOT_SOURCES} /></span>
+          </div>
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900 ring-1 ring-amber-200">
+            <span>Handwritten prescription — verify against the original</span>
+            <SourceChip id="R1" sources={SHOT_SOURCES} />
+          </div>
+        </div>
+        <div className="mt-4 rounded-2xl bg-mist p-4">
+          <p className="mb-2.5 text-[12px] font-semibold text-ink">Why this priority?</p>
+          <PriorityChain
+            s={{ esi_ai: 2, esi_rules: 2, sources: SHOT_SOURCES, red_flags: [{ label: 'Chest pain / pressure', origin: 'rule', esi_floor: 2, source_id: 'S1' }, { label: 'Sweating with chest pain', origin: 'ai', source_id: 'S1' }] }}
+            esi={2}
+            conflicts={[]}
+          />
+        </div>
+      </div>
+      <p className="relative mt-4 text-[12px] text-white/60">The clinician view, rendered with CareFlow&apos;s own components — example data, not a real patient.</p>
+    </div>
   );
 }

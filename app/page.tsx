@@ -53,6 +53,22 @@ export default function IntakePage() {
   const [consent, setConsent] = useState(false);
   const [handwritten, setHandwritten] = useState(false);
   const [showFollowUps, setShowFollowUps] = useState(false);
+  const [spotlight, setSpotlight] = useState(false);
+
+  // "Start an assessment" (#intake-form): focus the first field and briefly highlight the form so consent is obvious.
+  useEffect(() => {
+    const go = () => {
+      if (location.hash !== '#intake-form') return;
+      setTimeout(() => {
+        document.querySelector<HTMLInputElement>('#intake-form input')?.focus({ preventScroll: true });
+        setSpotlight(true);
+        setTimeout(() => setSpotlight(false), 2200);
+      }, 700);
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, []);
   const [phase, setPhase] = useState<'idle' | 'processing' | 'done'>('idle');
   const [step, setStep] = useState(0);
   const [res, setRes] = useState<TriageResponse | null>(null);
@@ -301,7 +317,7 @@ export default function IntakePage() {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* ── Intake ───────────────────────────── */}
-          <Panel title="Patient intake" icon={<Icon d={ICONS.user} />} className="lg:col-span-7 lg:row-span-2" right={<Badge tone="teal">{form.language}</Badge>}>
+          <Panel id="intake-form" title="Patient intake" icon={<Icon d={ICONS.user} />} className={cx('lg:col-span-7 lg:row-span-2', spotlight && 'ring-4 ring-brand/30')} right={<span className="flex gap-1.5"><Badge tone={consent ? 'emerald' : 'amber'}>{consent ? '✓ DPDP consent given' : 'DPDP consent required'}</Badge><Badge tone="teal">{form.language}</Badge></span>}>
             <form
               onSubmit={e => {
                 e.preventDefault();

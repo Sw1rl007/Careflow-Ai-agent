@@ -8,9 +8,9 @@ import { ESI_LABELS, type Source } from '@/lib/triage/types';
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 /* ── Bento panel ─────────────────────────────────────── */
-export function Panel({ title, icon, right, className, children, delay = 0 }: { title?: string; icon?: ReactNode; right?: ReactNode; className?: string; children: ReactNode; delay?: number }) {
+export function Panel({ id, title, icon, right, className, children, delay = 0 }: { id?: string; title?: string; icon?: ReactNode; right?: ReactNode; className?: string; children: ReactNode; delay?: number }) {
   return (
-    <section className={cx('cf-panel cf-rise rounded-[28px] p-5 sm:p-6 min-w-0', className)} style={{ animationDelay: `${delay}ms` }}>
+    <section id={id} className={cx('cf-panel cf-rise rounded-[28px] p-5 sm:p-6 min-w-0 scroll-mt-24 transition-shadow duration-500', className)} style={{ animationDelay: `${delay}ms` }}>
       {title && (
         <header className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
@@ -228,7 +228,7 @@ export function AppNav({ variant = 'solid' }: { variant?: 'solid' | 'overlay' })
           <Link href="/dashboard" className={cx('hidden rounded-full px-4 py-2 text-[14px] font-medium transition sm:inline-flex', clear ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-mist')}>
             Clinician sign-in
           </Link>
-          <Link href="/#intake" className={cx('whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold transition', clear ? 'bg-white text-ink hover:bg-white/90' : 'bg-ink text-white hover:bg-ink/85')}>
+          <Link href="/#intake-form" className={cx('whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold transition', clear ? 'bg-white text-ink hover:bg-white/90' : 'bg-ink text-white hover:bg-ink/85')}>
             Start assessment
           </Link>
         </div>
