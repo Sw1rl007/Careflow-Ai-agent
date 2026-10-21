@@ -6,8 +6,8 @@ import { createClient } from '@supabase/supabase-js';
 export const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, maxRetries: 1, timeout: 25_000 });
 
 export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  process.env.NEXT_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_SUPABASE_ANON_KEY!,
   { auth: { persistSession: false } },
 );
 
