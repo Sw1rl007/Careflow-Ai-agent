@@ -229,7 +229,7 @@ const GUARDS = [
   [ICONS.shield, 'Non-diagnostic by construction', 'Outputs ESI 1–5 and routing only. A post-filter removes diagnosis and medication wording.'],
   [ICONS.alert, 'Rules can only escalate', 'Deterministic red-flag rules run on every case and can never lower the model’s urgency.'],
   [ICONS.layers, 'Every claim has a source', 'Flags and timeline events link to the exact excerpt in a message, voice note or report.'],
-  [ICONS.pulse, 'No fake defaults', 'No score is shown before analysis. When the model is unsure, urgency defaults to ESI 3 — never “low”.'],
+  [ICONS.pulse, 'No fake defaults', 'No score is shown before analysis. If the AI is unavailable the case is treated as high-risk (ESI 2); unclear input is never rated “non-urgent”.'],
   [ICONS.user, 'Role-based review', 'Nurses edit drafts; only physicians finalise. Every action lands in an audit trail.'],
   [ICONS.trash, 'Consent & erasure', 'DPDP consent is enforced by the server. Patients can withdraw and delete in one click.'],
 ] as const;

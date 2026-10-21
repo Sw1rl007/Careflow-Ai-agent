@@ -55,6 +55,18 @@ export default function IntakePage() {
   const [showFollowUps, setShowFollowUps] = useState(false);
   const [spotlight, setSpotlight] = useState(false);
 
+  // Follow-up dialog accessibility: focus the first answer and close on Escape.
+  useEffect(() => {
+    if (!showFollowUps) return;
+    const t = setTimeout(() => document.querySelector<HTMLInputElement>('[role=dialog] input')?.focus(), 50);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowFollowUps(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showFollowUps]);
+
   // "Start an assessment" (#intake-form): focus the first field and briefly highlight the form so consent is obvious.
   useEffect(() => {
     const go = () => {
@@ -628,14 +640,14 @@ export default function IntakePage() {
                 {caseRef ? (
                   <>
                     <p className="text-ink">
-                      Case <span className="font-mono text-brand">{caseRef.id.slice(0, 8)}</span> is in the clinician review queue.
+                      Case <span className="font-mono text-brand">{caseRef.id.slice(0, 8)}</span> is in the hospital&apos;s clinician review queue.
                     </p>
-                    <p className="text-[12px] text-slate-500">Consent {CONSENT_VERSION} recorded · every AI and reviewer action is audit-logged · withdrawal deletes the record.</p>
+                    <p className="text-[12px] text-slate-500">Your record is stored in the hospital&apos;s secure CareFlow database (Supabase), visible only to signed-in clinicians. This browser keeps only a private key that lets you check the status or withdraw consent and delete the record. Consent {CONSENT_VERSION} recorded · every AI and reviewer action is audit-logged.</p>
                   </>
                 ) : res && !res.persisted ? (
                   <p className="text-amber-800">{res.warning}</p>
                 ) : (
-                  <p className="text-slate-500">No record stored on this device yet.</p>
+                  <p className="text-slate-500">Nothing submitted yet. When you send an assessment, it is stored in the hospital&apos;s secure database for the care team — not on this device.</p>
                 )}
                 {statusNote && <p className="cf-rise text-xs text-brand">{statusNote}</p>}
               </div>

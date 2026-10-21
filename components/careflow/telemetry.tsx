@@ -84,7 +84,7 @@ export function TelemetryBar({ lastRun, className }: { lastRun?: LastRun | null;
         <div className="cf-marquee flex w-max items-center py-2.5 hover:[animation-play-state:paused]">
           {items}
           <span className="px-3 text-slate-300">/</span>
-          {items}
+          <span aria-hidden className="contents">{items}</span>
           <span className="px-3 text-slate-300">/</span>
         </div>
       </div>

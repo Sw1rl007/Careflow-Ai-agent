@@ -218,7 +218,8 @@ export async function POST(req: Request) {
 
   // 4. Merge: rules can only escalate; unknown → ESI 3 (never silently "low").
   const esiAi = ai?.esi_level ?? null;
-  let esi = esiAi ?? 3;
+  // AI unavailable → treat as high-risk (ESI 2) until a clinician assesses; never silently 'routine'.
+  let esi = esiAi ?? 2;
   if (esiRules !== null && esiRules < esi) {
     extraConflicts.push({ kind: 'escalation', flag: `Rules engine escalated ESI ${esiAi ?? '—'} → ${esiRules}`, detail: `Deterministic red flag(s): ${ruleFlags.filter(f => f.esi_floor === esiRules).map(f => f.label).join(', ')}.`, source_ids: [...new Set(ruleFlags.map(f => f.source_id).filter((x): x is string => !!x))] });
     audit.push(auditEvent('rules', 'esi_escalated', `${esiAi ?? 'none'} → ${esiRules}`));
@@ -286,7 +287,7 @@ export async function POST(req: Request) {
     red_flags: redFlags,
     esi_ai: esiAi,
     esi_rules: esiRules,
-    esi_rationale: ai?.esi_rationale || (fallback ? 'AI unavailable; ESI derived from deterministic rules with a conservative default of 3.' : ''),
+    esi_rationale: ai?.esi_rationale || (fallback ? 'AI unavailable; ESI derived from deterministic rules with a high-risk default of 2 until a clinician assesses the patient.' : ''),
     uncertainty: { level: uncertaintyLevel, reasons: uncertaintyReasons.slice(0, 6) },
     draft_note: draftNote,
     follow_up_questions_en: ai?.follow_up_questions_en ?? [],
