@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppNav, Badge, Bar, ConfidenceBadge, EsiMeter, EsiPill, Icon, ICONS, Panel, Skeleton, SourceChip, cx, esiTone } from '@/components/careflow/ui';
+import { AppNav, PriorityChain, Badge, Bar, ConfidenceBadge, EsiMeter, EsiPill, Icon, ICONS, Panel, Skeleton, SourceChip, cx, esiTone } from '@/components/careflow/ui';
 import { TelemetryBar } from '@/components/careflow/telemetry';
 import ShinyText from '@/components/reactbits/ShinyText';
 import { ApiError, fetchJson, timeAgo, useStored } from '@/components/careflow/client';
@@ -11,6 +11,18 @@ type Role = 'triage_nurse' | 'physician';
 type Auth = { role: Role; code: string };
 const AUTH_KEY = 'careflow.clinician';
 const ROLE_LABEL: Record<Role, string> = { triage_nurse: 'Triage nurse', physician: 'Physician' };
+
+// Target time-to-clinician by ESI level (assumption based on common ED practice; configurable per hospital).
+const TARGET_MIN: Record<number, number> = { 1: 0, 2: 10, 3: 30, 4: 60, 5: 120 };
+function reviewTarget(c: TriageCase, now: number) {
+  if (c.status !== 'pending_review') return null;
+  const target = TARGET_MIN[c.esi_level] ?? 60;
+  const left = Math.round(target - (now - +new Date(c.created_at)) / 60000);
+  const fmt = (m: number) => (m >= 2880 ? `${Math.round(m / 1440)}d` : m >= 120 ? `${Math.round(m / 60)}h` : `${m}m`);
+  if (target === 0) return { overdue: true, label: 'see now', tone: 'rose' as const };
+  if (left < 0) return { overdue: true, label: `overdue ${fmt(-left)}`, tone: 'rose' as const };
+  return { overdue: false, label: `due in ${fmt(left)}`, tone: left <= target * 0.25 ? ('amber' as const) : ('zinc' as const) };
+}
 
 // Older rows (created before the structured pipeline) lack most fields — normalise so the UI never crashes.
 function normalise(c: TriageCase): TriageCase {
@@ -159,6 +171,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
   }, [visible, selectedId]);
 
   const pending = (cases ?? []).filter(c => c.status === 'pending_review');
+  const overdue = pending.filter(c => reviewTarget(c, now)?.overdue).length;
   const urgent = pending.filter(c => c.esi_level <= 2).length;
   const waits = pending.map(c => (now - +new Date(c.created_at)) / 60000).sort((a, b) => a - b);
   const medianWait = waits.length ? waits[Math.floor(waits.length / 2)] : 0;
@@ -184,7 +197,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
         <Stat label="Awaiting review" value={pending.length} />
         <Stat label="ESI 1–2 waiting" value={urgent} tone={urgent ? 'rose' : undefined} />
         <Stat label="Median wait" value={medianWait < 120 ? Math.round(medianWait) : medianWait < 2880 ? Math.round(medianWait / 60) : Math.round(medianWait / 1440)} suffix={medianWait < 120 ? 'min' : medianWait < 2880 ? 'h' : 'days'} />
-        <Stat label="Reviewed" value={(cases ?? []).length - pending.length} />
+        <Stat label="Past review target" value={overdue} tone={overdue ? 'rose' : undefined} />
         <div className="cf-panel col-span-2 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 md:col-span-1">
           <div>
             <p className="text-[12px] text-slate-500">Signed in as</p>
@@ -244,7 +257,13 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-ink">{c.patient_name || 'Unnamed'}</p>
-                        <span className="shrink-0 font-mono text-[11px] text-slate-500">{timeAgo(c.created_at)}</span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {(() => {
+                            const t = reviewTarget(c, now);
+                            return t && <Badge tone={t.tone} className={t.overdue ? 'font-semibold' : ''}>{t.label}</Badge>;
+                          })()}
+                          <span className="font-mono text-[11px] text-slate-500">{timeAgo(c.created_at)}</span>
+                        </span>
                       </div>
                       <p className="truncate text-[12px] text-slate-500">{c.extracted_summary.chief_complaint}</p>
                       <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
@@ -431,6 +450,10 @@ function CaseDetail({ c, auth, headers, onUpdated }: { c: TriageCase; auth: Auth
                   <p className="font-mono text-lg font-semibold text-ink">{v ?? '—'}</p>
                 </div>
               ))}
+            </div>
+            <div className="mt-4 rounded-2xl bg-mist p-4">
+              <p className="mb-2.5 text-[12px] font-semibold text-ink">Why this priority?</p>
+              <PriorityChain s={s} esi={c.esi_level} conflicts={c.conflicts} onSelect={id => select(id)} />
             </div>
             {s.esi_rationale && <p className="mt-3 text-xs leading-relaxed text-slate-500">{s.esi_rationale}</p>}
             <div className="mt-3 flex flex-wrap gap-1.5">

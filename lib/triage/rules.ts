@@ -84,6 +84,16 @@ const RULES: Rule[] = [
     patterns: [/\bpregnan\w*[^.]{0,60}(bleed|pain)/i, /(garbh|pregnant)[^.]{0,40}(khoon|dard)/i, /(गर्भ|प्रेग्नेंट)[^।]{0,40}(खून|दर्द|रक्तस्राव|दुख)/],
   },
   {
+    id: 'pregnancy_abdo',
+    label: 'Abdominal / pelvic pain with possible pregnancy',
+    esi: 3,
+    patterns: [
+      /\b(abdominal|pelvic|lower (belly|stomach|abdomen)|stomach)\s+pain[^.]{0,80}pregnan/i,
+      /pregnan\w*[^.]{0,80}(abdominal|pelvic|stomach|lower (belly|abdomen))\s*pain/i,
+      /(garbh|pregnant)[^.]{0,60}pet\s+(me|mein)\s+dard|pet\s+(me|mein)\s+dard[^.]{0,60}(garbh|pregnant)/i,
+    ],
+  },
+  {
     id: 'severe_abdo',
     label: 'Severe abdominal pain',
     esi: 3,

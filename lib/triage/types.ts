@@ -60,6 +60,7 @@ export interface AiMeta {
   prompt_guard_score?: number;
   fallback_used: boolean;
   rules_version: string;
+  pii_masked?: Record<string, number>; // identifiers masked before any model call
 }
 
 // Stored inside the existing `extracted_summary` jsonb column so no schema migration is required.

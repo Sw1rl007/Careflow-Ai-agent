@@ -221,6 +221,7 @@ export function AppNav({ variant = 'solid' }: { variant?: 'solid' | 'overlay' })
         <div className="hidden items-center gap-8 md:flex">
           {link('/#how', 'How it works')}
           {link('/#safety', 'Safety')}
+          {link('/evaluation', 'Benchmark')}
           {link('/dashboard', 'Clinician console')}
         </div>
         <div className="flex items-center gap-2">
@@ -262,3 +263,42 @@ export const ICONS = {
   layers: 'M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5',
   x: 'M18 6 6 18M6 6l12 12',
 };
+
+/* ── "Why this priority?" — the evidence chain behind the ESI ── */
+type ChainSummary = {
+  esi_ai: number | null;
+  esi_rules: number | null;
+  red_flags: { label: string; origin: 'rule' | 'ai'; esi_floor?: number; source_id?: string }[];
+  sources?: Source[];
+  review?: { final_esi: number; decision: string; reviewer_role: string };
+};
+export function PriorityChain({ s, esi, conflicts, onSelect }: { s: ChainSummary; esi: number; conflicts: { kind: string; flag: string }[]; onSelect?: (id: string) => void }) {
+  const steps: { tone: Tone; text: ReactNode; chip?: string }[] = [];
+  steps.push({ tone: 'violet', text: s.esi_ai ? <>AI (GPT-OSS-20B) proposed <b>ESI {s.esi_ai}</b></> : <>AI unavailable — conservative default applied</> });
+  for (const f of s.red_flags) {
+    steps.push(
+      f.origin === 'rule'
+        ? { tone: 'rose', text: <>Rule: {f.label} → floor <b>ESI {f.esi_floor}</b></>, chip: f.source_id }
+        : { tone: 'amber', text: <>Signal: {f.label}</>, chip: f.source_id },
+    );
+  }
+  for (const c of conflicts.filter(c => c.kind === 'escalation' || c.kind === 'injection')) steps.push({ tone: c.kind === 'injection' ? 'violet' : 'rose', text: c.flag });
+  const final = s.review
+    ? <>Physician {s.review.decision} → <b>ESI {s.review.final_esi}</b></>
+    : <>Final <b>ESI {esi}</b> · {ESI_LABELS[esi]} — the most urgent of AI and rules wins</>;
+  return (
+    <ol className="relative space-y-2 border-l border-line pl-4">
+      {steps.map((st, i) => (
+        <li key={i} className="relative text-[13px] leading-snug text-slate-700">
+          <span className={cx('absolute -left-[21px] top-1 size-2.5 rounded-full ring-2 ring-white', st.tone === 'rose' ? 'bg-rose-500' : st.tone === 'amber' ? 'bg-amber-500' : 'bg-violet-500')} />
+          <span className="mr-1.5">{st.text}</span>
+          <SourceChip id={st.chip} sources={s.sources} onSelect={onSelect} />
+        </li>
+      ))}
+      <li className="relative">
+        <span className="absolute -left-[22px] top-0.5 size-3 rounded-full bg-ink ring-2 ring-white" />
+        <span className={cx('inline-flex rounded-lg px-2 py-1 text-[13px] ring-1 ring-inset', TONES[esiTone(s.review?.final_esi ?? esi)])}>{final}</span>
+      </li>
+    </ol>
+  );
+}

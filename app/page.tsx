@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AppNav, Badge, Bar, ConfidenceBadge, EsiMeter, Icon, ICONS, Panel, Pipeline, Skeleton, SourceChip, Waveform, cx, esiTone, useCountUp } from '@/components/careflow/ui';
+import { AppNav, PriorityChain, Badge, Bar, ConfidenceBadge, EsiMeter, Icon, ICONS, Panel, Pipeline, Skeleton, SourceChip, Waveform, cx, esiTone, useCountUp } from '@/components/careflow/ui';
 import ShinyText from '@/components/reactbits/ShinyText';
 import { TelemetryBar, type LastRun } from '@/components/careflow/telemetry';
 import { Footer, FactRow, Hero, HowItWorks, SafetySection, Story } from '@/components/careflow/landing';
@@ -51,6 +51,8 @@ export default function IntakePage() {
   const [clips, setClips] = useState<Clip[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [consent, setConsent] = useState(false);
+  const [handwritten, setHandwritten] = useState(false);
+  const [showFollowUps, setShowFollowUps] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'processing' | 'done'>('idle');
   const [step, setStep] = useState(0);
   const [res, setRes] = useState<TriageResponse | null>(null);
@@ -118,7 +120,7 @@ export default function IntakePage() {
 
   // Tesseract often reads junk off ordinary photos — only treat an upload as a text report when OCR is confident;
   // otherwise the image goes to the vision model instead.
-  const reportHasText = !!report && report.status === 'done' && report.confidence >= 0.6 && report.text.replace(/\s/g, '').length >= 25;
+  const reportHasText = !handwritten && !!report && report.status === 'done' && report.confidence >= 0.6 && report.text.replace(/\s/g, '').length >= 25;
 
   function baseSources() {
     const s: { type: string; label: string; text: string; confidence?: number; language?: string }[] = clips.map((c, i) => ({ type: 'voice', label: `Voice note ${i + 1}`, text: c.text, confidence: c.confidence, language: form.language }));
@@ -128,6 +130,7 @@ export default function IntakePage() {
 
   async function submit(followUps?: { q: string; a: string }[]) {
     setError(null);
+    setShowFollowUps(false);
     setStep(0);
     setPhase('processing');
     setSelected(null);
@@ -140,6 +143,7 @@ export default function IntakePage() {
       consent_version: CONSENT_VERSION,
       sources: [...baseSources(), ...(followUps ?? []).map((f, i) => ({ type: 'followup', label: `Follow-up answer ${i + 1}`, text: `Q: ${f.q}\nA: ${f.a}`, language: form.language }))],
       image_base64: report && !reportHasText ? report.image : undefined,
+      image_mode: report && handwritten ? 'handwriting' : undefined,
       case_id: reuse?.id,
       withdraw_token: reuse?.token,
     };
@@ -154,6 +158,7 @@ export default function IntakePage() {
         setCaseRef({ id: r.case.id, token: r.withdraw_token });
       }
       setPhase('done');
+      setShowFollowUps(!followUps && r.case.follow_up_questions.length > 0);
     } catch (e) {
       setPhase(res ? 'done' : 'idle');
       setError({ msg: e instanceof ApiError ? e.message : 'Something went wrong.', retry: e instanceof ApiError && !e.retryable ? undefined : () => submit(followUps) });
@@ -188,6 +193,55 @@ export default function IntakePage() {
   const s = c?.extracted_summary;
   const canSubmit = consent && phase !== 'processing' && rec.state === 'idle' && report?.status !== 'ocr' && (form.symptoms.trim() || clips.length || report);
   const answered = Object.entries(answers).filter(([, a]) => a.trim());
+  const followUps = c ? (
+    <div className="space-y-2.5">
+      {c.follow_up_questions.map((q, i) => {
+        const recording = rec.state === 'recording' && rec.target === `fu-${i}`;
+        return (
+          <div key={i} className="cf-rise rounded-xl border border-line bg-mist p-3" style={{ animationDelay: `${i * 60}ms` }}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink">{q}</p>
+                {s?.follow_up_questions_en?.[i] && s.follow_up_questions_en[i] !== q && <p className="text-[12px] text-slate-500">{s.follow_up_questions_en[i]}</p>}
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <button type="button" onClick={() => speak(q, c.language)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-ink" aria-label="Read question aloud">
+                  <Icon d={ICONS.speaker} />
+                </button>
+                <button
+                  type="button"
+                  disabled={rec.state === 'transcribing' || (rec.state === 'recording' && !recording)}
+                  onClick={async () => {
+                    if (recording) return rec.stop();
+                    const t = await rec.start(`fu-${i}`);
+                    if (t) setAnswers(a => ({ ...a, [i]: a[i] ? `${a[i]} ${t.text}` : t.text }));
+                  }}
+                  className={cx('flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold transition disabled:opacity-40', recording ? 'bg-rose-500 text-white' : 'bg-slate-100 text-ink hover:bg-slate-200')}
+                >
+                  <Icon d={ICONS.mic} className="size-3" />
+                  {recording ? `Stop · ${rec.seconds}s` : rec.state === 'transcribing' && rec.target === `fu-${i}` ? '…' : 'Answer'}
+                </button>
+              </div>
+            </div>
+            {recording && (
+              <div className="mt-2">
+                <Waveform levels={rec.levels} active />
+              </div>
+            )}
+            <input value={answers[i] ?? ''} onChange={e => setAnswers(a => ({ ...a, [i]: e.target.value }))} placeholder="Type or speak the answer…" className="cf-input mt-2 py-1.5 text-xs" />
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        disabled={!answered.length || phase !== 'done' || rec.state !== 'idle'}
+        onClick={() => submit(answered.map(([i, a]) => ({ q: c.follow_up_questions[Number(i)], a })))}
+        className="w-full rounded-xl border border-brand/30 bg-mint py-2.5 text-sm font-semibold text-brand transition hover:bg-mint/70 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Update assessment with answers
+      </button>
+    </div>
+  ) : null;
 
   return (
     <div className="relative min-h-screen">
@@ -378,14 +432,18 @@ export default function IntakePage() {
                 ) : (
                   <div className="flex gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={report.preview} alt="Attached report" className="size-16 shrink-0 rounded-lg border border-white/10 object-cover" />
+                    <img src={report.preview} alt="Attached report" className="size-16 shrink-0 rounded-lg border border-line object-cover" />
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-medium text-ink">{report.name}</p>
-                        <button type="button" onClick={() => setReport(null)} className="text-xs text-slate-500 hover:text-rose-600">
+                        <button type="button" onClick={() => { setReport(null); setHandwritten(false); }} className="text-xs text-slate-500 hover:text-rose-600">
                           Remove
                         </button>
                       </div>
+                      <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full bg-mist px-2.5 py-1 text-[12px] font-medium text-slate-700 ring-1 ring-line">
+                        <input type="checkbox" checked={handwritten} onChange={e => setHandwritten(e.target.checked)} className="size-3.5 accent-[#0b4f4a]" />
+                        Handwritten prescription — read with the vision model
+                      </label>
                       {report.status === 'ocr' && (
                         <>
                           <p className="cf-shimmer-text text-xs font-medium">On-device OCR · {report.progress}%</p>
@@ -401,7 +459,7 @@ export default function IntakePage() {
                               <span className="text-[12px] text-slate-500">{report.text.length} chars extracted</span>
                             </>
                           ) : (
-                            <span className="text-[12px] text-slate-500">No readable text — treated as a clinical photo (vision description)</span>
+                            <span className="text-[12px] text-slate-500">{handwritten ? 'Will be transcribed by the vision model and flagged for verification' : 'No readable text — treated as a clinical photo (vision description)'}</span>
                           )}
                         </div>
                       )}
@@ -497,53 +555,7 @@ export default function IntakePage() {
                 ))}
               </div>
             ) : c ? (
-              <div className="space-y-2.5">
-                {c.follow_up_questions.map((q, i) => {
-                  const recording = rec.state === 'recording' && rec.target === `fu-${i}`;
-                  return (
-                    <div key={i} className="cf-rise rounded-xl border border-line bg-mist p-3" style={{ animationDelay: `${i * 60}ms` }}>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink">{q}</p>
-                          {s?.follow_up_questions_en?.[i] && s.follow_up_questions_en[i] !== q && <p className="text-[12px] text-slate-500">{s.follow_up_questions_en[i]}</p>}
-                        </div>
-                        <div className="flex shrink-0 gap-1">
-                          <button type="button" onClick={() => speak(q, c.language)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-ink" aria-label="Read question aloud">
-                            <Icon d={ICONS.speaker} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={rec.state === 'transcribing' || (rec.state === 'recording' && !recording)}
-                            onClick={async () => {
-                              if (recording) return rec.stop();
-                              const t = await rec.start(`fu-${i}`);
-                              if (t) setAnswers(a => ({ ...a, [i]: a[i] ? `${a[i]} ${t.text}` : t.text }));
-                            }}
-                            className={cx('flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold transition disabled:opacity-40', recording ? 'bg-rose-500 text-white' : 'bg-slate-100 text-ink hover:bg-slate-200')}
-                          >
-                            <Icon d={ICONS.mic} className="size-3" />
-                            {recording ? `Stop · ${rec.seconds}s` : rec.state === 'transcribing' && rec.target === `fu-${i}` ? '…' : 'Answer'}
-                          </button>
-                        </div>
-                      </div>
-                      {recording && (
-                        <div className="mt-2">
-                          <Waveform levels={rec.levels} active />
-                        </div>
-                      )}
-                      <input value={answers[i] ?? ''} onChange={e => setAnswers(a => ({ ...a, [i]: e.target.value }))} placeholder="Type or speak the answer…" className="cf-input mt-2 py-1.5 text-xs" />
-                    </div>
-                  );
-                })}
-                <button
-                  type="button"
-                  disabled={!answered.length || phase !== 'done' || rec.state !== 'idle'}
-                  onClick={() => submit(answered.map(([i, a]) => ({ q: c.follow_up_questions[Number(i)], a })))}
-                  className="w-full rounded-xl border border-brand/30 bg-mint py-2.5 text-sm font-semibold text-brand transition hover:bg-mint/70 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Update assessment with answers
-                </button>
-              </div>
+              <>{followUps}</>
             ) : (
               <p className="text-sm text-slate-500">After intake, CareFlow asks the questions that would most change the urgency assessment — in the patient&apos;s language, with read-aloud and voice answers.</p>
             )}
@@ -634,6 +646,27 @@ export default function IntakePage() {
       <HowItWorks />
       <SafetySection />
       <Footer />
+
+      {showFollowUps && c && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="fu-title" onClick={e => e.target === e.currentTarget && setShowFollowUps(false)} onKeyDown={e => e.key === 'Escape' && setShowFollowUps(false)}>
+          <div data-lenis-prevent className="cf-rise max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[12px] font-semibold text-brand">Assessment ready · ESI {c.esi_level} {ESI_LABELS[c.esi_level]}</p>
+                <h3 id="fu-title" className="mt-1 text-2xl font-bold tracking-tight text-ink">A few quick questions</h3>
+                <p className="mt-1 text-[14px] text-slate-500">Your answers can change your priority. Answer by voice or text, in {c.language}.</p>
+              </div>
+              <button onClick={() => setShowFollowUps(false)} className="rounded-full p-2 text-slate-500 hover:bg-mist hover:text-ink" aria-label="Close">
+                <Icon d={ICONS.x} />
+              </button>
+            </div>
+            {followUps}
+            <button onClick={() => setShowFollowUps(false)} className="mt-3 w-full py-2 text-[13px] font-medium text-slate-500 hover:text-ink">
+              Skip for now — see my assessment
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -666,6 +699,12 @@ function ResultSummary({ c }: { c: TriageCase }) {
         </div>
       </div>
       <EsiMeter esi={c.esi_level} />
+      <details className="group rounded-2xl bg-mist p-3.5" open>
+        <summary className="cursor-pointer text-[12px] font-semibold text-ink">Why this priority?</summary>
+        <div className="mt-2.5">
+          <PriorityChain s={s} esi={c.esi_level} conflicts={c.conflicts} />
+        </div>
+      </details>
       {urgent && (
         <div className="cf-rise rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
           <strong>Please tell the nurse or front desk now.</strong> Your case has been flagged as potentially urgent. If symptoms get worse, call <span className="font-mono font-bold">108</span>.
