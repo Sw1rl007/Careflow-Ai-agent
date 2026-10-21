@@ -114,7 +114,7 @@ const RULES: Rule[] = [
     id: 'high_fever',
     label: 'Very high fever reported',
     esi: 3,
-    patterns: [/\b(10[3-6](\.\d)?\s*°?\s*f|(39\.[5-9]|4[0-2](\.\d)?)\s*°?\s*c)\b/i, /\b(tez|bahut\s+tez)\s+bukhar/i, /तेज\s*बुखार/],
+    patterns: [/\b(10[3-6](\.\d)?\s*°?\s*f|(39\.[5-9]|4[0-2](\.\d)?)\s*°?\s*c)\b/i, /\b(tez|bahut\s+tez)\s+bukhar/i, /तेज़?\s*बुखार/, /(तेज|खूप|जास्त)\s*ताप/, /(அதிக|கடுமையான)\s*காய்ச்சல்/, /(খুব|প্রচণ্ড|তীব্র)\s*জ্বর/],
   },
 ];
 

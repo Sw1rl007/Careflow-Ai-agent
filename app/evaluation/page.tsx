@@ -28,6 +28,26 @@ function verdict(r: Row) {
   return r.predicted < r.expected ? { t: 'over-triaged (safer)', tone: 'amber' as const } : { t: 'under-triaged', tone: 'rose' as const };
 }
 
+// Language fairness: the same metrics per input language — does any language get worse triage?
+function byLanguage(rows: Row[]) {
+  const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : null);
+  const groups = new Map<string, Row[]>();
+  for (const r of rows) if (r.predicted !== null) groups.set(r.language, [...(groups.get(r.language) ?? []), r]);
+  return [...groups.entries()]
+    .map(([language, rs]) => {
+      const emerg = rs.filter(r => r.expected <= 2);
+      return {
+        language,
+        n: rs.length,
+        exact: pct(rs.filter(r => r.predicted === r.expected).length, rs.length),
+        within: pct(rs.filter(r => Math.abs((r.predicted ?? 0) - r.expected) <= 1).length, rs.length),
+        under: pct(rs.filter(r => (r.predicted ?? 0) > r.expected).length, rs.length),
+        emergency: emerg.length ? `${emerg.filter(r => (r.predicted ?? 9) <= 2).length}/${emerg.length}` : '—',
+      };
+    })
+    .sort((a, b) => b.n - a.n);
+}
+
 export default function Evaluation() {
   const s = data.summary;
   return (
@@ -90,6 +110,35 @@ export default function Evaluation() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="cf-display text-[clamp(2rem,4vw,3.2rem)] font-bold text-ink">
+            Fair across languages: <span className="font-serif font-normal italic tracking-[-0.02em] text-brand">no language is triaged worse.</span>
+          </h2>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-500">The same benchmark, split by the language the patient used. The check that matters most is the last column: every emergency, in every language, was routed as an emergency. This breakdown found and fixed a real gap — the high-fever rule recognised Hindi but not Marathi, Tamil or Bengali.</p>
+          <div className="cf-panel mt-6 overflow-hidden rounded-[24px]">
+            <div data-lenis-prevent className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-[14px]">
+                <thead className="bg-mist text-[12px] text-slate-500">
+                  <tr>{['Language', 'Cases', 'Exact ESI', 'Within ±1', 'Under-triage', 'Emergencies caught'].map(h => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {byLanguage(data.results).map(l => (
+                    <tr key={l.language}>
+                      <td className="px-5 py-3 font-medium text-ink">{l.language}</td>
+                      <td className="px-5 py-3 tabular-nums text-slate-600">{l.n}</td>
+                      <td className="px-5 py-3 tabular-nums text-slate-600">{l.exact}%</td>
+                      <td className="px-5 py-3 tabular-nums text-slate-600">{l.within}%</td>
+                      <td className={cx('px-5 py-3 tabular-nums', l.under ? 'text-amber-700' : 'text-brand')}>{l.under}%</td>
+                      <td className="px-5 py-3 font-semibold tabular-nums text-brand">{l.emergency}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p className="mt-3 text-[12px] text-slate-500">Small per-language samples (2–17 cases) — this shows parity on our test set, not population-level fairness.</p>
         </section>
 
         <section className="mt-16">

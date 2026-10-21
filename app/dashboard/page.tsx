@@ -123,6 +123,7 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [surgeView, setSurgeView] = useState(false);
   const headers = useMemo(() => ({ 'x-careflow-role': auth.role, 'x-careflow-code': auth.code }), [auth]);
 
   const load = useCallback(async () => {
@@ -152,8 +153,10 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
     return (cases ?? [])
       .filter(c => (filter === 'all' ? true : filter === 'pending_review' ? c.status === 'pending_review' : c.status !== 'pending_review'))
       .filter(c => !q || `${c.patient_name} ${c.extracted_summary.chief_complaint} ${c.language}`.toLowerCase().includes(q))
+      // Surge view: only what needs a clinician now — ESI 1–2 and anything past its review target.
+      .filter(c => !surgeView || (c.status === 'pending_review' && (c.esi_level <= 2 || reviewTarget(c, now)?.overdue)))
       .sort((a, b) => a.esi_level - b.esi_level || +new Date(a.created_at) - +new Date(b.created_at));
-  }, [cases, filter, query]);
+  }, [cases, filter, query, surgeView, now]);
 
   // Selection falls back to the most urgent visible case.
   const selectedId = visible.some(c => c.id === pickedId) ? pickedId : (visible[0]?.id ?? null);
@@ -172,6 +175,11 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
 
   const pending = (cases ?? []).filter(c => c.status === 'pending_review');
   const overdue = pending.filter(c => reviewTarget(c, now)?.overdue).length;
+  const urgentPending = pending.filter(c => c.esi_level <= 2).length;
+  // Surge: the queue is outrunning the team (assumption: ≥5 cases past target, or half the queue).
+  const surge = overdue >= 5 || (pending.length >= 4 && overdue / pending.length >= 0.5);
+  // Assumption for the staffing hint: one clinician clears ~4 triage reviews per 30 minutes.
+  const extraStaff = Math.max(1, Math.ceil(overdue / 4));
   const urgent = pending.filter(c => c.esi_level <= 2).length;
   const waits = pending.map(c => (now - +new Date(c.created_at)) / 60000).sort((a, b) => a - b);
   const medianWait = waits.length ? waits[Math.floor(waits.length / 2)] : 0;
@@ -209,6 +217,24 @@ function Console({ auth, onSignOut }: { auth: Auth; onSignOut: () => void }) {
         </div>
       </div>
 
+      {surge && (
+        <div role="alert" className="cf-rise mb-5 flex flex-col gap-3 rounded-[24px] border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="cf-ring-urgent mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-rose-500 text-white">
+              <Icon d={ICONS.alert} className="size-4" />
+            </span>
+            <div>
+              <p className="text-[15px] font-semibold text-rose-900">Surge — the queue is outrunning the team</p>
+              <p className="text-[13px] text-rose-800">
+                {overdue} case{overdue === 1 ? '' : 's'} past review target · {urgentPending} at ESI 1–2 waiting · suggest calling in <b>{extraStaff} more clinician{extraStaff === 1 ? '' : 's'}</b> and reviewing ESI 1–2 first.
+              </p>
+            </div>
+          </div>
+          <button onClick={() => setSurgeView(v => !v)} className={cx('shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition', surgeView ? 'bg-white text-rose-700 ring-1 ring-rose-300' : 'bg-rose-600 text-white hover:bg-rose-700')}>
+            {surgeView ? 'Show full queue' : 'Surge view: urgent & overdue only'}
+          </button>
+        </div>
+      )}
       {toast && (
         <div role="status" className="cf-rise fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-brand/30 bg-[#0b1714]/95 px-4 py-2.5 text-sm text-brand shadow-2xl backdrop-blur">
           {toast}

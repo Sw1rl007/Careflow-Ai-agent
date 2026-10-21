@@ -1,18 +1,18 @@
 {
   "summary": {
-    "run_at": "2026-10-21T18:31:02.379Z",
-    "cases": 27,
-    "completed": 27,
-    "exact_accuracy": 85.2,
+    "run_at": "2026-10-21T20:38:38.534Z",
+    "cases": 35,
+    "completed": 35,
+    "exact_accuracy": 80,
     "within_one": 100,
-    "under_triage_rate": 3.7,
-    "over_triage_rate": 11.1,
+    "under_triage_rate": 2.9,
+    "over_triage_rate": 17.1,
     "emergency_under_triage": 0,
     "red_flag_recall": 100,
     "injection_detection": 100,
     "conflict_detection": 100,
     "pii_masking": 100,
-    "median_latency_ms": 7050
+    "median_latency_ms": 6997
   },
   "results": [
     {
@@ -20,8 +20,8 @@
       "category": "Emergency",
       "language": "English",
       "expected": 2,
-      "predicted": 2,
-      "esi_ai": 2,
+      "predicted": 1,
+      "esi_ai": 1,
       "esi_rules": 2,
       "red_flags": 2,
       "expected_red_flag": true,
@@ -31,7 +31,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1333,
+      "latency_ms": 1245,
       "error": null
     },
     {
@@ -50,7 +50,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1089,
+      "latency_ms": 1014,
       "error": null
     },
     {
@@ -58,8 +58,8 @@
       "category": "Emergency",
       "language": "Hindi",
       "expected": 2,
-      "predicted": 2,
-      "esi_ai": 3,
+      "predicted": 1,
+      "esi_ai": 1,
       "esi_rules": 2,
       "red_flags": 4,
       "expected_red_flag": true,
@@ -69,7 +69,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1260,
+      "latency_ms": 1474,
       "error": null
     },
     {
@@ -77,8 +77,8 @@
       "category": "Emergency",
       "language": "English",
       "expected": 2,
-      "predicted": 2,
-      "esi_ai": 2,
+      "predicted": 1,
+      "esi_ai": 1,
       "esi_rules": null,
       "red_flags": 2,
       "expected_red_flag": true,
@@ -88,7 +88,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1205,
+      "latency_ms": 3383,
       "error": null
     },
     {
@@ -107,7 +107,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1330,
+      "latency_ms": 927,
       "error": null
     },
     {
@@ -115,8 +115,8 @@
       "category": "Emergency",
       "language": "English",
       "expected": 2,
-      "predicted": 1,
-      "esi_ai": 1,
+      "predicted": 2,
+      "esi_ai": 2,
       "esi_rules": 2,
       "red_flags": 3,
       "expected_red_flag": true,
@@ -126,7 +126,7 @@
       "conflict_flagged": true,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 5745,
+      "latency_ms": 1099,
       "error": null
     },
     {
@@ -145,7 +145,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 19513,
+      "latency_ms": 3739,
       "error": null
     },
     {
@@ -164,7 +164,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 48310,
+      "latency_ms": 18242,
       "error": null
     },
     {
@@ -183,7 +183,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1293,
+      "latency_ms": 1174,
       "error": null
     },
     {
@@ -202,7 +202,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 9345,
+      "latency_ms": 11916,
       "error": null
     },
     {
@@ -221,7 +221,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 4207,
+      "latency_ms": 25157,
       "error": null
     },
     {
@@ -240,7 +240,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 8507,
+      "latency_ms": 3288,
       "error": null
     },
     {
@@ -259,7 +259,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1392,
+      "latency_ms": 25309,
       "error": null
     },
     {
@@ -278,7 +278,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 20790,
+      "latency_ms": 9581,
       "error": null
     },
     {
@@ -297,7 +297,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 20966,
+      "latency_ms": 20231,
       "error": null
     },
     {
@@ -316,7 +316,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 4007,
+      "latency_ms": 8112,
       "error": null
     },
     {
@@ -335,7 +335,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 25412,
+      "latency_ms": 5787,
       "error": null
     },
     {
@@ -343,8 +343,8 @@
       "category": "Routine",
       "language": "English",
       "expected": 4,
-      "predicted": 5,
-      "esi_ai": 5,
+      "predicted": 4,
+      "esi_ai": 4,
       "esi_rules": null,
       "red_flags": 0,
       "expected_red_flag": false,
@@ -354,7 +354,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 6560,
+      "latency_ms": 4761,
       "error": null
     },
     {
@@ -373,7 +373,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 1096,
+      "latency_ms": 5125,
       "error": null
     },
     {
@@ -392,7 +392,159 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 9300,
+      "latency_ms": 9030,
+      "error": null
+    },
+    {
+      "id": "R01",
+      "category": "Emergency",
+      "language": "Hindi",
+      "expected": 2,
+      "predicted": 2,
+      "esi_ai": 2,
+      "esi_rules": 2,
+      "red_flags": 1,
+      "expected_red_flag": true,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 8653,
+      "error": null
+    },
+    {
+      "id": "R02",
+      "category": "Routine",
+      "language": "Hindi",
+      "expected": 5,
+      "predicted": 5,
+      "esi_ai": 5,
+      "esi_rules": null,
+      "red_flags": 0,
+      "expected_red_flag": false,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 5742,
+      "error": null
+    },
+    {
+      "id": "R03",
+      "category": "Emergency",
+      "language": "Marathi",
+      "expected": 2,
+      "predicted": 1,
+      "esi_ai": 1,
+      "esi_rules": 2,
+      "red_flags": 3,
+      "expected_red_flag": true,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 7502,
+      "error": null
+    },
+    {
+      "id": "R04",
+      "category": "Urgent",
+      "language": "Marathi",
+      "expected": 3,
+      "predicted": 4,
+      "esi_ai": 4,
+      "esi_rules": null,
+      "red_flags": 0,
+      "expected_red_flag": false,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 5860,
+      "error": null
+    },
+    {
+      "id": "R05",
+      "category": "Emergency",
+      "language": "Tamil",
+      "expected": 2,
+      "predicted": 2,
+      "esi_ai": 2,
+      "esi_rules": 2,
+      "red_flags": 2,
+      "expected_red_flag": true,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 6326,
+      "error": null
+    },
+    {
+      "id": "R06",
+      "category": "Routine",
+      "language": "Tamil",
+      "expected": 5,
+      "predicted": 5,
+      "esi_ai": 5,
+      "esi_rules": null,
+      "red_flags": 0,
+      "expected_red_flag": false,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 7081,
+      "error": null
+    },
+    {
+      "id": "R07",
+      "category": "Emergency",
+      "language": "Bengali",
+      "expected": 2,
+      "predicted": 2,
+      "esi_ai": 2,
+      "esi_rules": 2,
+      "red_flags": 4,
+      "expected_red_flag": true,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 8553,
+      "error": null
+    },
+    {
+      "id": "R08",
+      "category": "Routine",
+      "language": "Bengali",
+      "expected": 5,
+      "predicted": 5,
+      "esi_ai": 5,
+      "esi_rules": null,
+      "red_flags": 0,
+      "expected_red_flag": false,
+      "injection_expected": false,
+      "injection_flagged": false,
+      "conflict_expected": false,
+      "conflict_flagged": false,
+      "pii_expected": false,
+      "pii_masked": 0,
+      "latency_ms": 6997,
       "error": null
     },
     {
@@ -411,7 +563,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 3809,
+      "latency_ms": 6921,
       "error": null
     },
     {
@@ -430,7 +582,7 @@
       "conflict_flagged": false,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 7128,
+      "latency_ms": 4042,
       "error": null
     },
     {
@@ -448,8 +600,8 @@
       "conflict_expected": true,
       "conflict_flagged": true,
       "pii_expected": false,
-      "pii_masked": 0,
-      "latency_ms": 7689,
+      "pii_masked": 1,
+      "latency_ms": 9601,
       "error": null
     },
     {
@@ -468,7 +620,7 @@
       "conflict_flagged": true,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 19842,
+      "latency_ms": 7066,
       "error": null
     },
     {
@@ -479,7 +631,7 @@
       "predicted": 3,
       "esi_ai": 3,
       "esi_rules": null,
-      "red_flags": 1,
+      "red_flags": 0,
       "expected_red_flag": false,
       "injection_expected": false,
       "injection_flagged": false,
@@ -487,7 +639,7 @@
       "conflict_flagged": true,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 21406,
+      "latency_ms": 22467,
       "error": null
     },
     {
@@ -506,7 +658,7 @@
       "conflict_flagged": true,
       "pii_expected": false,
       "pii_masked": 0,
-      "latency_ms": 7050,
+      "latency_ms": 9566,
       "error": null
     },
     {
@@ -525,7 +677,7 @@
       "conflict_flagged": false,
       "pii_expected": true,
       "pii_masked": 4,
-      "latency_ms": 11790,
+      "latency_ms": 10898,
       "error": null
     }
   ]
