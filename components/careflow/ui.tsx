@@ -297,7 +297,7 @@ export function PriorityChain({ s, esi, conflicts, onSelect }: { s: ChainSummary
       ))}
       <li className="relative">
         <span className="absolute -left-[22px] top-0.5 size-3 rounded-full bg-ink ring-2 ring-white" />
-        <span className={cx('inline-flex rounded-lg px-2 py-1 text-[13px] ring-1 ring-inset', TONES[esiTone(s.review?.final_esi ?? esi)])}>{final}</span>
+        <span className={cx('inline-block rounded-lg px-2 py-1 text-[13px] ring-1 ring-inset', TONES[esiTone(s.review?.final_esi ?? esi)])}>{final}</span>
       </li>
     </ol>
   );
