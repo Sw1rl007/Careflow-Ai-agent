@@ -12,7 +12,7 @@ import ShinyText from '@/components/reactbits/ShinyText';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
 
 // Unsplash photography (free to use under the Unsplash License).
-const img = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const img = (id: string, w: number) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
 export const PHOTOS = {
   hero: 'photo-1758691462321-9b6c98c40f7e', // doctor in conversation with an elderly patient
   consult: 'photo-1596522868339-a476e327e5e2', // caregiver listening to an older man
@@ -57,14 +57,14 @@ export function Hero() {
   return (
     <section className="relative isolate overflow-hidden">
       <div className="relative h-[min(92svh,860px)] min-h-[620px] w-full">
-        <Photo priority id={PHOTOS.hero} w={1800} alt="A doctor in conversation with an elderly patient" className="cf-ken absolute inset-0 size-full" />
+        <Photo priority id={PHOTOS.hero} w={1600} alt="A doctor in conversation with an elderly patient" className="cf-ken absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-b from-transparent via-white/75 to-white" />
 
         {/* floating multilingual quotes — illustrative */}
         <div className="pointer-events-none absolute inset-0 hidden lg:block">
           {QUOTES.map(q => (
-            <div key={q.text} className={cx('cf-float absolute max-w-[300px] rounded-2xl bg-white/85 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 backdrop-blur-md', q.pos)} style={{ animationDelay: q.delay }}>
+            <div key={q.text} className={cx('cf-float absolute max-w-[300px] rounded-2xl bg-white/95 p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5 will-change-transform', q.pos)} style={{ animationDelay: q.delay }}>
               <p className="text-[15px] font-medium leading-snug text-ink">“{q.text}”</p>
               <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
                 <span className={cx('size-1.5 rounded-full', q.tone)} /> {q.lang}
@@ -90,7 +90,7 @@ export function Hero() {
                 </Link>
               </Magnet>
               <Magnet padding={60} magnetStrength={3} maxOffset={14}>
-                <Link href="#how" className="block whitespace-nowrap rounded-full border border-slate-300 bg-white/70 px-5 py-3 text-[14px] font-semibold text-ink backdrop-blur transition-colors hover:bg-white sm:px-6 sm:py-3.5 sm:text-[15px]">
+                <Link href="#how" className="block whitespace-nowrap rounded-full border border-slate-300 bg-white/90 px-5 py-3 text-[14px] font-semibold text-ink transition-colors hover:bg-white sm:px-6 sm:py-3.5 sm:text-[15px]">
                   How it works
                 </Link>
               </Magnet>
@@ -175,7 +175,7 @@ export function Story() {
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] lg:aspect-auto lg:min-h-[560px]">
             {STORY.map((t, j) => (
-              <Photo key={t.key} id={t.photo} w={1200} alt={t.alt} className={cx('absolute inset-0 size-full transition-all duration-700', i === j ? 'scale-100 opacity-100' : 'scale-105 opacity-0')} />
+              <Photo key={t.key} id={t.photo} w={960} alt={t.alt} className={cx('absolute inset-0 size-full transition-all duration-700', i === j ? 'scale-100 opacity-100' : 'scale-105 opacity-0')} />
             ))}
           </div>
         </div>
@@ -206,7 +206,7 @@ export function HowItWorks() {
         {STEPS.map((s, i) => (
           <AnimatedContent key={s.n} distance={60} blur={6} duration={1} delay={i * 0.12} className="group">
             <div className="overflow-hidden rounded-[28px]">
-              <Photo id={s.photo} w={800} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />
+              <Photo id={s.photo} w={600} alt={s.alt} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.04]" />
             </div>
             <p className="mt-5 font-mono text-[13px] text-brand">{s.n}</p>
             <h3 className="mt-1 text-[21px] font-semibold tracking-tight text-ink">{s.t}</h3>
@@ -239,7 +239,7 @@ export function SafetySection() {
             </h2>
           </AnimatedContent>
           <div className="relative mt-10 overflow-hidden rounded-[32px]">
-            <Photo id={PHOTOS.stethBlue} w={1200} alt="A stethoscope on a pale blue background" className="aspect-[16/10] w-full" />
+            <Photo id={PHOTOS.stethBlue} w={960} alt="A stethoscope on a pale blue background" className="aspect-[16/10] w-full" />
           </div>
         </div>
         <ul className="grid content-start gap-3 sm:grid-cols-2 lg:mt-24">

@@ -1,38 +1,27 @@
 'use client';
 
-import { ReactLenis, type LenisRef } from 'lenis/react';
+import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import 'lenis/dist/lenis.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger-based reveals stay in sync.
-// Nested scroll areas opt out with `data-lenis-prevent`. Reduced-motion users get native scrolling.
+// Lenis smooth scrolling, created imperatively so the React tree never changes and native
+// scrolling keeps working until (and unless) Lenis starts. Lenis runs its own animation loop
+// (autoRaf) and pushes every position to ScrollTrigger so scroll reveals stay in sync.
+// Skipped for touch devices and reduced-motion users; nested scrollers use `data-lenis-prevent`.
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const lenisRef = useRef<LenisRef>(null);
-
   useEffect(() => {
-    const lenis = lenisRef.current?.lenis;
-    if (!lenis) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      lenis.destroy();
-      return;
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    if (reduced || coarse) return;
+
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.12, smoothWheel: true, anchors: { offset: -64 } });
     lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    return () => {
-      gsap.ticker.remove(tick);
-      lenis.off('scroll', ScrollTrigger.update);
-    };
+    return () => lenis.destroy();
   }, []);
 
-  return (
-    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -64 } }}>
-      {children}
-    </ReactLenis>
-  );
+  return <>{children}</>;
 }
