@@ -26,6 +26,11 @@ export function maskPii(input: string, patientName?: string): PiiResult {
       return p.label;
     });
   }
+  // Any labelled name field on a report or note ("Patient Name: …", "Name: …"), whoever it belongs to.
+  text = text.replace(/\b((?:patient(?:'s)?\s*)?name|pt\.?\s*name)\s*[:\-]\s*((?!(?:age|sex|bp|dob|date|hr|spo2|gender|mrn|uhid|id|ref|phone|mobile|ward|bed)\b)[A-Za-z][A-Za-z.]*(?: (?!(?:age|sex|bp|dob|date|hr|spo2|gender|mrn|uhid|id|ref|phone|mobile|ward|bed)\b)[A-Za-z][A-Za-z.]*){0,3})/gi, (_m, label: string) => {
+    counts.name = (counts.name ?? 0) + 1;
+    return `${label}: [NAME]`;
+  });
   // The registered patient's name (each part ≥ 3 letters), wherever it appears — e.g. on an OCR'd report.
   const parts = (patientName ?? '').split(/\s+/).filter(w => w.length >= 3);
   if (parts.length) {
