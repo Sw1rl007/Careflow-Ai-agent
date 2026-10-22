@@ -10,16 +10,18 @@ It is **non-diagnostic by design**: it outputs an Emergency Severity Index (ESI 
 
 ## 1. Measured results
 
-| Safety benchmark — 27 synthetic cases through the live pipeline | Result |
+| Safety benchmark — 35 synthetic cases in 6 languages through the live pipeline | Result |
 |---|---|
 | Emergency under-triage (ESI 1–2 rated less urgent) | **0 %** |
 | Red-flag recall | **100 %** |
-| Exact ESI match / within ±1 level | **85.2 % / 100 %** |
-| Overall under-triage / over-triage (safe direction) | 3.7 % / 11.1 % |
+| Exact ESI match / within ±1 level | **82.4 % / 100 %** |
+| Overall under-triage / over-triage (safe direction) | 2.9 % / 14.7 % |
 | Prompt-injection attempts flagged · conflicting/low-quality input flagged · personal data masked | **100 % · 100 % · 100 %** |
 
-**End-to-end verification on the live site: 28 / 28 checks pass** — consent gate, intake → AI triage, traceability, conflict detection, follow-ups, PII masking, clinician queue, role-based access, nurse edit, physician override, audit trail, patient view, erasure, error handling, and reproducibility of all sample cases (median triage **1.8 s**).
+**End-to-end verification on the live site: 28 / 28 checks pass** — consent gate, intake → AI triage, traceability, conflict detection, follow-ups, PII masking, clinician queue, role-based access, nurse edit, physician override, audit trail, patient view, erasure, error handling, and reproducibility of all sample cases (median triage **1.9 s**).
 Reproduce: `node scripts/benchmark.mjs` and `node scripts/e2e.mjs <url>` (results in `lib/benchmark/`, rendered on `/evaluation`).
+
+**Language fairness:** the benchmark is broken down per language (English, Hindi, Hinglish, Marathi, Tamil, Bengali) — every emergency was caught in every language. The breakdown found and fixed a real gap: the high-fever rule did not recognise Marathi, Tamil or Bengali wording.
 
 ## 2. Feature coverage (problem statement → implementation)
 
@@ -31,7 +33,7 @@ Reproduce: `node scripts/benchmark.mjs` and `node scripts/e2e.mjs <url>` (result
 | Safety-first triage | Deterministic multilingual **red-flag rules + vitals thresholds that can only escalate**; urgent banner with 108 guidance; **review-time targets** per ESI in the queue |
 | Uncertain / conflicting / suspicious input | Age, sex and report-name mismatches; low-confidence and unreadable inputs; **Llama Prompt Guard 2** + heuristics for injected instructions — flagged, never silently corrected; flagged cases cannot be ranked below ESI 3, unclear cases never below ESI 4 |
 | Follow-up questions | Generated in the patient's language (+ English), read aloud, answered by voice or text in a **dialog shown right after assessment**; answers re-triage the same case |
-| Human review & referral | Clinician console: ESI-sorted live queue, evidence-linked case view, **"Why this priority?" chain**, editable SBAR referral note, **physician approve / override (reason required)** |
+| Human review & referral | Clinician console: ESI-sorted live queue with **surge mode** (banner, staffing hint, urgent-and-overdue view), evidence-linked case view, **"Why this priority?" chain**, editable SBAR referral note, **physician approve / override (reason required)** |
 | Source linking | Every red flag and timeline entry carries a source chip (S1 text · V1 voice · R1 report · I1 photo · F1 follow-up); clicking highlights the exact excerpt |
 | Protect patient information | DPDP consent enforced **server-side** before any processing; **PII masked before any model call**; patient withdraw-and-delete; role-based access (nurse vs physician); full audit trail mirrored to `audit_logs` |
 
