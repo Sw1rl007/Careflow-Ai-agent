@@ -98,7 +98,8 @@ async function runModel(sys: string, user: string): Promise<{ parsed: ModelTriag
       const r = await groq.chat.completions.create(
         {
           model: MODELS.text,
-          temperature: attempt === 1 ? 0.2 : 0,
+          temperature: 0, // deterministic: the same case should get the same priority every time
+          seed: 7,
           max_completion_tokens: 2500,
           response_format: { type: 'json_object' },
           reasoning_effort: 'low',

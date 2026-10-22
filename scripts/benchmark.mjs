@@ -53,7 +53,7 @@ const CASES = [
 
 const results = [];
 for (const c of CASES) {
-  await new Promise(r => setTimeout(r, 6000)); // stay under the provider tokens-per-minute limit
+  await new Promise(r => setTimeout(r, 20000)); // stay under the provider tokens-per-minute limit (~8k/min, ~3k per triage)
   const body = { patient_consent: true, patient_name: c.name || `Bench ${c.id}`, age: c.age, gender: c.gender, language: c.language, symptoms_raw: c.symptoms, sources: c.sources || [] };
   const t0 = Date.now();
   let j;
